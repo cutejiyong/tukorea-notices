@@ -1,0 +1,5 @@
+anthropic>=0.40
+requests>=2.31
+beautifulsoup4>=4.12
+# 선택: HWP 첨부를 읽으려면 아래 주석을 풀어 설치하세요
+# pyhwp
