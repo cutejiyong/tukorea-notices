@@ -36,11 +36,18 @@ pbpaste | python notice_crawler.py --paste -     # macOS: 클립보드에서 바
 
 주의: 저장소와 페이지가 공개라서, 넣은 공지의 요약도 공개됩니다. 개인 정보가 담긴 공지는 넣지 마세요.
 
-### 매일 자동 실행과 알림 (GitHub Actions)
+### 매일 자동 실행과 알림 (기본: API 비용 없음)
 
-1. Settings > Secrets and variables > Actions > New repository secret 에 `ANTHROPIC_API_KEY`를 넣습니다.
-2. 이후 매일 한국 시간 오전 8시 17분에 `.github/workflows/crawl.yml`이 돌아 `notices.json`과 `web/notices.js`를 갱신합니다. Actions 탭에서 "공지 수집" > Run workflow로 바로 돌릴 수도 있습니다.
-3. 새로 신청할 수 있는 혜택이 생기면 "새 혜택 알림" 이슈가 열리고 저장소 주인에게 배정됩니다. GitHub 앱을 깔아 두면 휴대폰으로 알림이 옵니다.
+| 시간(KST) | 누가 | 하는 일 |
+|---|---|---|
+| 08:17 | GitHub Actions `공지 수집` (`crawl.yml`) | 새 공지의 제목·날짜·링크를 규칙으로 정리(`--no-ai`)하고, 새 글이 있으면 "새 혜택 알림" 이슈를 연다 |
+| 09:43 | Claude Code 예약 세션 (사용자 구독) | `docs/ai-daily.md`대로 포스터·첨부를 읽고 `ai-results/latest.json`을 자기 브랜치에 push |
+| 직후 | GitHub Actions `AI 정리 반영` (`ai-merge.yml`) | 결과를 검증해 `main`의 `notices.json`에 합치고 세션 브랜치를 지운다 |
+
+- 알림 이슈는 저장소 주인에게 배정됩니다. GitHub 앱을 깔아 두면 휴대폰으로 알림이 옵니다.
+- 포스터뿐인 공지는 08:17 알림 때 "내용 확인 중"으로 보이고, 09:43 이후 혜택·기간·대상이 채워집니다.
+- 구독 사용량이 부족해 예약 세션이 못 돈 날은, 다음 세션이 밀린 글을 함께 정리합니다.
+- (선택) Secrets에 `ANTHROPIC_API_KEY`를 넣으면 `공지 수집`이 Claude API로 바로 정리합니다(공지 1건에 약 4센트).
 4. (선택) Settings > Pages > Source를 "GitHub Actions"로 바꾸면 `web/` 페이지가 `https://<아이디>.github.io/tukorea-notices/`에 올라가고, 수집이 끝날 때마다 다시 배포됩니다.
 
 - HWP 첨부는 `olefile`로 본문 텍스트를 직접 읽습니다(배포용 암호화 HWP는 읽지 못합니다).

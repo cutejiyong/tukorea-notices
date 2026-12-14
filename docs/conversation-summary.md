@@ -101,3 +101,10 @@ Claude 채팅에서 나눈 기획 대화를 Claude Code에서 이어가기 위�
 - 3번: GitHub Actions(`crawl.yml`)로 매일 수집, 바뀐 데이터만 커밋, 새로 신청 가능한 혜택은 이슈로 알림. 서버나 별도 알림 서비스 없이 GitHub 앱 알림을 쓴다. Pages 배포(`pages.yml`)는 선택.
 - 4번: `--paste`(파일 또는 표준입력). 공개 저장소라 요약이 공개된다는 점을 README에 적었다.
 - 12/14 기준 결과: 마감임박 1(AI·SW 융합전공 설명회, 12/16), 상시 2(쌍용 국비교육, AICE 할인), 안내 2, 마감 7. 특성화장학금은 어제(12/13) 마감됐다.
+
+## 10. 비용 없는 운영으로 전환 (2026-12-14)
+
+- API 비용(5달러 충전)이 부담돼서, Claude API 대신 구독으로 도는 Claude Code 예약 세션을 쓰기로 했다.
+- 구성: GitHub Actions가 매일 08:17 무료 규칙 정리(`--no-ai`) + 새 글 알림 → 09:43 Claude Code 예약 세션이 `docs/ai-daily.md`대로 포스터·첨부를 읽어 결과 push → `ai-merge.yml`이 `main`에 반영.
+- 크롤러 추가 기능: `--no-ai`(규칙으로 기간·분류 추출), `--export-pending`, `--import-ai`(검증 후 반영, `--check`).
+- 같은 날 발견한 문제: `claude-sonnet-5-5`는 특정 도구 강제 호출을 거부해서, API 모드를 쓰려면 `tool_choice: auto`가 필요하다(수정함).

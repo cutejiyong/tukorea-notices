@@ -11,6 +11,7 @@
 - `web/index.html`: 혜택 카드 페이지. `notices.js`를 읽고, 상태와 D-day는 열 때마다 오늘 날짜로 다시 계산한다. 상태 규칙은 크롤러의 `compute_status`와 같아야 한다.
 - `.github/workflows/crawl.yml`: 매일 08:17(KST) 수집, 데이터 커밋, 새 혜택이 있으면 이슈로 알림. `pages.yml`: Pages가 켜져 있으면 `web/` 배포.
 - `--paste`: 포털 공지를 사용자가 직접 붙여넣어 정리한다(수집이 아니라 직접 입력이다).
+- 운영은 API 비용 없이 한다(사용자 결정, 2026-12-14): GitHub Actions가 `--no-ai`로 제목·날짜·링크만 정리하고(`ai_done: false`), 매일 09:43 Claude Code 예약 세션이 `docs/ai-daily.md` 절차로 포스터·첨부를 읽어 `ai-results/latest.json`을 push하면 `ai-merge.yml`이 `main`에 합친다. 예약 세션으로 시작됐다면 `docs/ai-daily.md`를 따른다.
 - `docs/`: 대화 요약, 학교 문의 메일 초안, 연락처.
 
 ## 반드시 지킬 것
@@ -36,5 +37,6 @@ Claude Code 클라우드 세션에서 실행하려면 환경 설정에서 두 �
 ## 다음 할 일
 
 1~4번은 2026-12-14에 끝냈다(자세한 내용은 대화 요약 8~9절). 남은 것:
-- 저장소 Secrets에 `ANTHROPIC_API_KEY`를 넣고 Actions에서 "공지 수집"을 한 번 돌려 Claude 추출 품질을 확인한다. 수동 추출 항목을 다시 만들려면 `--refresh`.
+- 첫 자동 실행(공지 수집 → 예약 세션 → AI 정리 반영)이 이어지는지 확인한다. GitHub Actions 러너(해외)에서 학교 사이트가 열리는지도 아직 확인하지 못했다.
+- API 키는 쓰지 않기로 했다. 나중에 쓰게 되면 Secrets에 넣기만 하면 된다.
 - 수집 범위는 컴퓨터공학부 학부공지(201)만 유지한다. 공모전 수상이나 학교 답변 이후에 넓히는 걸 다시 검토한다(사용자 결정).
