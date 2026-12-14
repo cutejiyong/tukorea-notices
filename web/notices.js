@@ -1,5 +1,5 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-14T12:29";
+window.NOTICES_UPDATED = "2026-12-14T12:37";
 window.NOTICES = [
   {
     "id": "155305",
@@ -41,6 +41,14 @@ window.NOTICES = [
         "name": "2026학년도 컴퓨터공학부 특성화장학금 선정기준.pdf",
         "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52603/download.do"
       }
+    ],
+    "pdf_pages": [
+      {
+        "src": "pdf/155305/1-1.jpg",
+        "file": "2026학년도 컴퓨터공학부 특성화장학금 선정기준.pdf",
+        "page": 1,
+        "pages": 1
+      }
     ]
   },
   {
@@ -81,7 +89,8 @@ window.NOTICES = [
       "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000364/AI융합대학_융합전공_설명회_포스터_3.png",
       "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000364/AI융합대학_융합전공·마이크로디그리_이수_완료_지원금_안내_포스터_1.png"
     ],
-    "attachment_links": []
+    "attachment_links": [],
+    "pdf_pages": []
   },
   {
     "id": "154925",
@@ -110,7 +119,8 @@ window.NOTICES = [
     "status": "안내",
     "ai_done": true,
     "images": [],
-    "attachment_links": []
+    "attachment_links": [],
+    "pdf_pages": []
   },
   {
     "id": "154806",
@@ -161,6 +171,26 @@ window.NOTICES = [
         "name": "HYU Pre-TeX-Corps 홍보 포스터.pdf",
         "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52185/download.do"
       }
+    ],
+    "pdf_pages": [
+      {
+        "src": "pdf/154806/1-1.jpg",
+        "file": "2026년 HYU Pre-TeX-Corps 프로그램 참가팀 모집 공고.pdf",
+        "page": 1,
+        "pages": 2
+      },
+      {
+        "src": "pdf/154806/1-2.jpg",
+        "file": "2026년 HYU Pre-TeX-Corps 프로그램 참가팀 모집 공고.pdf",
+        "page": 2,
+        "pages": 2
+      },
+      {
+        "src": "pdf/154806/2-1.jpg",
+        "file": "HYU Pre-TeX-Corps 홍보 포스터.pdf",
+        "page": 1,
+        "pages": 1
+      }
     ]
   },
   {
@@ -207,7 +237,8 @@ window.NOTICES = [
         "name": "경기XR센터 인사이트 투어 홍보 포스터 .png",
         "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52177/download.do"
       }
-    ]
+    ],
+    "pdf_pages": []
   },
   {
     "id": "154669",
@@ -247,6 +278,44 @@ window.NOTICES = [
       {
         "name": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
         "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52080/download.do"
+      }
+    ],
+    "pdf_pages": [
+      {
+        "src": "pdf/154669/1-1.jpg",
+        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
+        "page": 1,
+        "pages": 8
+      },
+      {
+        "src": "pdf/154669/1-2.jpg",
+        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
+        "page": 2,
+        "pages": 8
+      },
+      {
+        "src": "pdf/154669/1-3.jpg",
+        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
+        "page": 3,
+        "pages": 8
+      },
+      {
+        "src": "pdf/154669/1-4.jpg",
+        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
+        "page": 4,
+        "pages": 8
+      },
+      {
+        "src": "pdf/154669/1-5.jpg",
+        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
+        "page": 5,
+        "pages": 8
+      },
+      {
+        "src": "pdf/154669/1-6.jpg",
+        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
+        "page": 6,
+        "pages": 8
       }
     ]
   },
@@ -297,7 +366,8 @@ window.NOTICES = [
         "name": "[쌍용교육센터] 개발자 취업교육 과정 안내.png",
         "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52079/download.do"
       }
-    ]
+    ],
+    "pdf_pages": []
   },
   {
     "id": "154457",
@@ -335,7 +405,8 @@ window.NOTICES = [
     "images": [
       "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000356/코어업_프로그램_포스터_수정.png"
     ],
-    "attachment_links": []
+    "attachment_links": [],
+    "pdf_pages": []
   },
   {
     "id": "154455",
@@ -373,7 +444,8 @@ window.NOTICES = [
     "images": [
       "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000356/학과별_프로그램_포스터.png"
     ],
-    "attachment_links": []
+    "attachment_links": [],
+    "pdf_pages": []
   },
   {
     "id": "154386",
@@ -420,7 +492,8 @@ window.NOTICES = [
         "name": "AICE_제휴대학_outline.pdf",
         "url": "https://ce.tukorea.ac.kr/bbs/sw/1422/51936/download.do"
       }
-    ]
+    ],
+    "pdf_pages": []
   },
   {
     "id": "147703",
@@ -478,6 +551,14 @@ window.NOTICES = [
         "name": "첨부2.EH 참여 확인서(학부양식).hwp",
         "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52606/download.do"
       }
+    ],
+    "pdf_pages": [
+      {
+        "src": "pdf/147703/1-1.jpg",
+        "file": "2026학년도 컴퓨터공학부 특성화장학금 선정기준.pdf",
+        "page": 1,
+        "pages": 1
+      }
     ]
   },
   {
@@ -507,6 +588,7 @@ window.NOTICES = [
     "status": "안내",
     "ai_done": true,
     "images": [],
-    "attachment_links": []
+    "attachment_links": [],
+    "pdf_pages": []
   }
 ];

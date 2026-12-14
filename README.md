@@ -64,7 +64,7 @@ pbpaste | python notice_crawler.py --paste -     # macOS: 클립보드에서 바
 
 - `notice_crawler.py`, `requirements.txt`: 수집과 AI 추출
 - `notices.json`: 정리 결과. `web/notices.js`는 같은 데이터를 페이지가 읽는 형태로 만든 파일
-- `web/index.html`: 혜택 카드 페이지 (`notices.js`를 읽음, 파일로 바로 열어도 동작). 목록 카드에는 요약·기간·대상만 보이고, "상세 보기"(`#n-공지번호`)를 누르면 포스터·혜택·신청 방법·첨부가 나온다. 포스터는 학교 서버의 원본 이미지를 그대로 띄운다(저장소에 복사하지 않음).
+- `web/index.html`: 혜택 카드 페이지 (`notices.js`를 읽음, 파일로 바로 열어도 동작). 목록 카드에는 요약·기간·대상만 보이고, "상세 보기"(`#n-공지번호`)를 누르면 포스터·혜택·신청 방법·첨부가 나온다. 포스터는 학교 서버의 원본 이미지를 그대로 띄운다(저장소에 복사하지 않음). PDF 첨부는 수집할 때 쪽별 그림(`web/pdf/<글번호>/`, 파일당 앞 6쪽)으로 바꿔 두고 상세 화면에 함께 보여준다.
 - `.github/workflows/`: 매일 수집·알림(`crawl.yml`), 페이지 배포(`pages.yml`)
 - `CLAUDE.md`: Claude Code 작업 규칙과 다음 할 일
 - `docs/conversation-summary.md`: 기획 대화 요약 (robots.txt 조사, 공지 분석, 디자인, 학교 문의)

@@ -3,3 +3,4 @@ requests>=2.31
 beautifulsoup4>=4.12
 olefile>=0.46   # HWP 첨부 읽기
 pillow>=10      # 이미지 크기 확인·축소
+pypdfium2>=4.30 # PDF 첨부를 쪽별 그림으로(상세 화면 미리보기)
