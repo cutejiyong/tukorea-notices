@@ -22,7 +22,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
 svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 a{color:var(--link)}
 :focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
@@ -95,6 +95,53 @@ main{padding:28px 0 40px}
 .warn{display:flex;gap:8px;background:var(--warnbg);color:var(--warnfg);border-radius:10px;padding:10px 12px;font-size:14px}
 .warn svg{margin-top:2px}
 .actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.ctop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.more{min-height:44px;padding:0 12px 0 14px;font-size:14px;white-space:nowrap}
+.more svg{width:16px;height:16px}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pcount{font-size:13px;color:var(--mfg);display:inline-flex;align-items:center;gap:4px}
+.pcount svg{width:14px;height:14px}
+#detail{padding:0 0 48px}
+.dbar{position:sticky;top:0;z-index:5;background:var(--primary);color:#fff}
+.dbar .wrap{display:flex;align-items:center;min-height:56px}
+.back{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-right:12px}
+.dwrap{max-width:760px}
+.dhead{padding:24px 0 4px;display:grid;gap:10px}
+#d-t:focus{outline:none}
+.dhead h1{font-size:clamp(22px,5.4vw,30px);line-height:1.3;font-weight:800}
+.dhead .full{font-size:14px;color:var(--mfg);margin:0}
+.dd-big{font-size:15px;font-weight:700}
+.dsec{margin-top:24px;display:grid;gap:12px}
+.dsec>h2{font-size:17px;font-weight:800}
+.box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+.dsum{margin:0;font-size:16px}
+.posters{display:grid;gap:14px}
+.poster{margin:0;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.poster a{display:block}
+.poster a{background:var(--muted)}
+.poster img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;min-height:120px}
+.poster.small img{max-width:min(100%,260px);min-height:0}
+.poster figcaption{font-size:13px;color:var(--mfg);padding:8px 12px;display:flex;justify-content:space-between;gap:8px}
+.poster.fail img{display:none}
+.poster .fmsg{display:none;padding:20px 14px;font-size:14px;color:var(--mfg)}
+.poster.fail .fmsg{display:block}
+.pdfgroup{display:grid;gap:10px}
+.pdfgroup+.pdfgroup{margin-top:12px}
+.pdfgroup h3{font-size:15px;font-weight:700;display:flex;gap:6px;align-items:flex-start;color:var(--mfg)}
+.pdfgroup h3 svg{margin-top:2px}
+.teaser{border-bottom:0;border-radius:14px 14px 0 0;margin-top:-6px}
+.teaser .crop{position:relative;overflow:hidden;aspect-ratio:1.414/1}
+.teaser .crop::after{content:"";position:absolute;inset:25% 0 0 0;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  -webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%);
+  background:linear-gradient(transparent 20%,var(--card) 95%)}
+.pdfcta{margin-top:-14px;background:var(--card);border:1px solid var(--border);border-top:0;border-radius:0 0 14px 14px;padding:0 16px 16px;display:grid;gap:10px;text-align:center}
+.pdfcta p{margin:0;font-size:14px;color:var(--mfg)}
+.pdfcta .btn{width:100%}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.files a{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);text-decoration:none;font-size:14px;overflow-wrap:anywhere}
+.dactions{display:grid;gap:8px;margin-top:16px}
+.dactions .btn{width:100%}
+@media(min-width:560px){.dactions{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 .empty{text-align:center;padding:36px 16px;border:1px dashed var(--border);border-radius:16px;color:var(--mfg)}
 .empty .btn{margin-top:12px}
 details{margin-top:32px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px 20px}
@@ -121,6 +168,10 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+ <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M12 18v-6M9 15l3 3 3-3"/></symbol>
  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
  <symbol id="c-기타" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
  <symbol id="c-장학금" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
@@ -170,6 +221,8 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
   </div>
 </main>
 
+<div id="detail" hidden></div>
+
 <footer>
   <div class="wrap">
     출처: 한국공학대학교 컴퓨터공학부 학부공지. <span id="src"></span> 상태와 D-day는 페이지를 여는 날짜 기준으로 계산돼요.
@@ -182,6 +235,8 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
 {
 // 데이터는 notice_crawler.py가 만드는 notices.js(window.NOTICES)에서 읽는다.
 const RAW = window.NOTICES || [];
+const LONG_PDF = 3; // 이 쪽수 이상이면 앞부분만 미리 보여준다(크롤러는 PDF마다 앞 2쪽만 그림으로 만든다)
+const IMG_EXT = /\.(png|jpe?g|gif|webp)$/i;
 const N = RAW.map(r => ({
   id: r.id, url: r.url, cat: r.category || "기타", title: r.short_title || r.title, full: r.title,
   start: r.apply_start || null, end: r.apply_end || null, eventEnd: r.event_end || null,
@@ -191,6 +246,15 @@ const N = RAW.map(r => ({
   atts: (r.attachments || []).length ? r.attachments : null,
   warn: (r.missing_info || []).length ? r.missing_info.join(" / ") : null,
   links: (r.apply_links || []).map((l, i, a) => [a.length > 1 ? `신청 링크 ${i + 1}` : "신청 링크", l]),
+  files: r.attachment_links || [],
+  pdfPages: r.pdf_pages || [],
+  // 포스터: 본문 이미지 + 이미지 첨부. 학교 서버의 원본을 그대로 띄운다(복사해 두지 않는다).
+  // 본문에 이미 들어간 그림과 같은 파일이 첨부로도 올라온 경우(파일명의 공백이 _로 바뀜)는 한 번만 보여준다.
+  posters: (() => {
+    const imgs = r.images || [];
+    const names = new Set(imgs.map(u => { try { return decodeURIComponent(u.split("/").pop()); } catch (e) { return u; } }));
+    return [...imgs, ...(r.attachment_links || []).filter(f => IMG_EXT.test(f.name) && !names.has(f.name.replace(/\s/g, "_"))).map(f => f.url)];
+  })(),
 }));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic = (id, cls = "i") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -221,6 +285,7 @@ document.getElementById("stats").innerHTML =
   [["신청 가능",c(["open","soon"])],["상시",c(["always"])],["확인 필요",c(["check"])],["마감",c(["closed"])]]
   .map(([l,v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
 
+const href = n => `#n-${encodeURIComponent(n.id)}`;
 const u = live.find(n => n.dd != null);
 const hero = document.getElementById("hero");
 if (u) {
@@ -234,36 +299,116 @@ if (u) {
     <div class="sub">${u.start ? fmt(u.start) + " ~ " : ""}${fmt(u.end)} 마감</div>
     ${pct != null ? `<div class="bar" role="progressbar" aria-label="신청 기간 경과" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <div class="barlbl"><span>신청 기간 ${pct}% 지남</span><span>${u.dd}일 남음</span></div>` : ""}
-    ${u.url ? `<a class="btn pri" href="${esc(u.url)}">공지 원문 보기 ${ic("i-ext")}</a>` : ""}
+    <a class="btn pri" href="${href(u)}">자세히 보기 ${ic("i-chev")}</a>
   </section>`;
 } else {
   hero.innerHTML = `<section class="urgent"><h2>지금 마감이 다가오는 혜택은 없어요</h2><p class="sub">상시 혜택을 아래에서 확인하세요.</p></section>`;
 }
 
-const fact = (icon, label, val) => val ? `<div class="fact">${ic(icon)}<dt>${label}</dt><dd>${esc(val)}</dd></div>` : "";
+const fact = (icon, label, val, cls = "") => val ? `<div class="fact">${ic(icon)}<dt>${label}</dt><dd class="${cls}">${esc(val)}</dd></div>` : "";
+const periodOf = n => n.end ? `${n.start ? fmt(n.start) + " ~ " : ""}${fmt(n.end)}${n.dd != null && n.dd >= 0 ? ` (${ddText(n.dd)})` : ""}` : n.always ? "상시" : n.when ? "" : "확인 필요";
+const pillOf = n => `<span class="pill ${PC[n.st] || "p-info"}">${n.st === "soon" || n.st === "open" ? ddText(n.dd) : ST[n.st]}</span>`;
+// 목록 카드: 휴대폰에서 한눈에 보도록 요약·기간·대상만. 나머지는 상세 화면에서.
 const card = n => {
-  const period = n.end ? `${n.start ? fmt(n.start) + " ~ " : ""}${fmt(n.end)}${n.dd != null ? ` (${ddText(n.dd)})` : ""}` : n.always ? "상시" : "";
   const src = n.source && n.source !== "컴퓨터공학부 학부공지" ? `<span class="cat" style="flex:none">${esc(n.source)}</span>` : "";
   return `
   <article class="card">
     <div class="chead">
       <div class="cicon">${ic("c-" + n.cat)}</div>
       <span class="cat">${esc(n.cat)}</span>${src}
-      <span class="pill ${PC[n.st]}">${n.st === "soon" || n.st === "open" ? ddText(n.dd) : ST[n.st]}</span>
+      ${pillOf(n)}
     </div>
-    <h3>${esc(n.title)}</h3>
-    ${n.sum ? `<p>${esc(n.sum)}</p>` : ""}
-    ${n.ben ? `<ul class="gets" aria-label="받을 수 있는 것">${n.ben.map(b => `<li>${ic("i-check")}<span>${esc(b)}</span></li>`).join("")}</ul>` : ""}
+    <div class="ctop">
+      <h3>${esc(n.title)}</h3>
+      <a class="btn sec more" href="${href(n)}" aria-label="${esc(n.title)} 상세 보기">상세 보기${ic("i-chev")}</a>
+    </div>
+    ${n.sum ? `<p class="clamp">${esc(n.sum)}</p>` : ""}
     <dl class="facts">
-      ${fact("i-users","대상",n.who)}${fact("i-cal","기간",period)}${fact("i-cal","일정",n.when)}${fact("i-send","신청",n.how)}${fact("i-phone","문의",n.contact)}
+      ${fact("i-cal","기간",periodOf(n) || n.when)}${fact("i-users","대상",n.who,"clamp")}
     </dl>
-    ${n.atts ? `<div class="atts" aria-label="첨부파일">${n.atts.map(a => `<span class="att">${ic("i-clip")}${esc(a)}</span>`).join("")}</div>` : ""}
-    ${n.warn ? `<div class="warn">${ic("i-alert")}<span>${esc(n.warn)}</span></div>` : ""}
-    <div class="actions">
-      ${n.url ? `<a class="btn pri" href="${esc(n.url)}" title="${esc(n.full)}">공지 원문 ${ic("i-ext")}</a>` : ""}
-      ${(n.links || []).map(([t,l]) => `<a class="btn sec" href="${esc(l)}">${esc(t)} ${ic("i-ext")}</a>`).join("")}
-    </div>
+    ${n.posters.length || n.pdfPages.length ? `<span class="pcount">${ic("i-img")}${[n.posters.length && `포스터 ${n.posters.length}장`, n.pdfPages.length && `첨부 PDF ${new Set(n.pdfPages.map(p => p.file)).size}개`].filter(Boolean).join(" · ")}</span>` : ""}
   </article>`;
+};
+
+// 상세 화면: 포스터, 혜택, 신청 방법, 첨부, 원문 링크까지 전부.
+const detailEl = document.getElementById("detail");
+const showDetail = n => {
+  const period = periodOf(n);
+  const dd = n.st === "closed" ? `${n.closeDate ? fmt(n.closeDate) + (n.end ? " 마감" : " 종료") : "마감"}된 공지예요` :
+    n.dd != null ? (n.dd === 0 ? "오늘 마감이에요" : `마감까지 ${n.dd}일 남았어요`) : "";
+  const posters = n.posters.map((u, i) => `
+    <figure class="poster">
+      <a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(n.title)} 포스터 ${i + 1}" loading="${i ? "lazy" : "eager"}" referrerpolicy="no-referrer" decoding="async"></a>
+      <div class="fmsg">포스터를 불러오지 못했어요. <a href="${esc(n.url)}">공지 원문</a>에서 확인하세요.</div>
+      <figcaption><span>${n.posters.length > 1 ? `${i + 1} / ${n.posters.length}` : "포스터"}</span><span>눌러서 크게 보기</span></figcaption>
+    </figure>`).join("");
+  const docs = n.files.filter(f => !IMG_EXT.test(f.name));
+  // PDF 첨부: 크롤러가 쪽별 그림으로 바꿔 둔 것(web/pdf/)을 파일별로 묶어 보여준다.
+  const pdfGroups = [];
+  for (const pg of n.pdfPages) {
+    let g = pdfGroups.find(x => x.file === pg.file);
+    if (!g) pdfGroups.push(g = { file: pg.file, total: pg.pages, pages: [] });
+    g.pages.push(pg);
+  }
+  // 3쪽 이상인 긴 PDF는 1쪽만 전부 보여주고, 2쪽은 위쪽 절반만 보이다가 흐려지게 한 뒤 내려받기로 안내한다.
+  const pdfHtml = pdfGroups.map(g => {
+    const long = g.total >= LONG_PDF;
+    const file = n.files.find(f => f.name === g.file);
+    const dl = file ? esc(file.url) : esc(n.url);
+    const fig = (pg, teaser) => `
+        <figure class="poster${teaser ? " teaser" : ""}">
+          <a href="${teaser ? dl : esc(pg.src)}" ${teaser ? "" : 'target="_blank" rel="noopener"'} ${teaser ? 'aria-label="전체 내용은 첨부파일 내려받기"' : ""}><div class="crop"><img src="${esc(pg.src)}" alt="${esc(g.file)} ${pg.page}쪽${teaser ? " 앞부분" : ""}" loading="lazy" decoding="async"></div></a>
+          <div class="fmsg">미리보기를 불러오지 못했어요. 첨부파일을 내려받아 보세요.</div>
+          ${teaser ? "" : `<figcaption><span>${pg.page} / ${g.total}쪽</span><span>눌러서 크게 보기</span></figcaption>`}
+        </figure>`;
+    const shown = long ? g.pages.slice(0, 2) : g.pages;
+    return `
+    <div class="pdfgroup">
+      <h3>${ic("i-file")}<span>${esc(g.file)}</span></h3>
+      <div class="posters">${shown.map((pg, i) => fig(pg, long && i === 1)).join("")}</div>
+      ${long ? `<div class="pdfcta">
+        <p>총 ${g.total}쪽짜리 자료예요. 자세한 내용은 첨부파일을 내려받아 확인하세요.</p>
+        <a class="btn pri" href="${dl}">${ic("i-file")}첨부파일 받기 (${g.total}쪽)</a>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+  detailEl.innerHTML = `
+  <div class="dbar"><div class="wrap dwrap"><a class="back" href="#" id="back">${ic("i-back")}목록으로</a></div></div>
+  <div class="wrap dwrap">
+    <div class="dhead">
+      <div class="chead"><div class="cicon">${ic("c-" + n.cat)}</div><span class="cat">${esc(n.cat)}</span>${n.st !== "closed" ? pillOf(n) : `<span class="pill p-info">마감</span>`}</div>
+      <h1 id="d-t" tabindex="-1">${esc(n.title)}</h1>
+      ${n.full && n.full !== n.title ? `<p class="full">공지 제목: ${esc(n.full)}</p>` : ""}
+      ${dd ? `<div class="dd-big" style="color:${n.st === "soon" ? "var(--urgent)" : "var(--mfg)"}">${dd}</div>` : ""}
+    </div>
+    <section class="dsec" aria-label="요약">
+      <div class="box">
+        ${n.sum ? `<p class="dsum">${esc(n.sum)}</p>` : ""}
+        <dl class="facts" style="margin-top:${n.sum ? 14 : 0}px">
+          ${fact("i-cal","기간",period)}${fact("i-cal","일정",n.when)}${fact("i-users","대상",n.who)}${fact("i-send","신청",n.how)}${fact("i-phone","문의",n.contact)}
+        </dl>
+      </div>
+      ${n.warn ? `<div class="warn">${ic("i-alert")}<span>${esc(n.warn)}</span></div>` : ""}
+    </section>
+    ${n.ben ? `<section class="dsec"><h2>받을 수 있는 것</h2><ul class="gets">${n.ben.map(b => `<li>${ic("i-check")}<span>${esc(b)}</span></li>`).join("")}</ul></section>` : ""}
+    <div class="dactions">
+      ${(n.links || []).map(([t,l]) => `<a class="btn pri" href="${esc(l)}">${esc(t)} ${ic("i-ext")}</a>`).join("")}
+      ${n.url ? `<a class="btn ${n.links.length ? "sec" : "pri"}" href="${esc(n.url)}">공지 원문 보기 ${ic("i-ext")}</a>` : ""}
+    </div>
+    ${posters ? `<section class="dsec"><h2>포스터</h2><div class="posters">${posters}</div></section>` : ""}
+    ${pdfHtml ? `<section class="dsec"><h2>첨부 PDF 내용</h2>${pdfHtml}</section>` : ""}
+    ${docs.length ? `<section class="dsec"><h2>첨부파일</h2><ul class="files">${docs.map(f => `<li><a href="${esc(f.url)}">${ic("i-file")}<span>${esc(f.name)}</span></a></li>`).join("")}</ul></section>` :
+      n.atts && !n.files.length ? `<section class="dsec"><h2>첨부파일</h2><div class="atts">${n.atts.map(a => `<span class="att">${ic("i-clip")}${esc(a)}</span>`).join("")}</div><p style="margin:0;font-size:14px;color:var(--mfg)">공지 원문에서 내려받을 수 있어요.</p></section>` : ""}
+  </div>`;
+  detailEl.querySelectorAll(".poster img").forEach(img => {
+    const fig = img.closest(".poster");
+    img.addEventListener("error", () => fig.classList.add("fail"));
+    // 본문에 섞인 작은 아이콘·장식 이미지는 숨긴다(크롤러의 MIN_IMAGE_SIDE와 같은 기준).
+    img.addEventListener("load", () => {
+      if (img.naturalWidth < 150 && img.naturalHeight < 150) fig.remove();
+      else if (img.naturalWidth < 600) fig.classList.add("small"); // QR 코드 같은 작은 그림은 화면 가득 늘리지 않는다
+    });
+  });
 };
 
 const SF = [["all","전체"],["open","신청 가능"],["always","상시"],["check","확인 필요"],["info","안내"]];
@@ -292,11 +437,43 @@ render();
 
 document.getElementById("closedSum").textContent = `마감된 공지 ${closed.length}개`;
 document.getElementById("closed").innerHTML = closed.map(n =>
-  `<li>${n.url ? `<a href="${esc(n.url)}">${esc(n.title)}</a>` : esc(n.title)}<span>${n.closeDate ? fmt(n.closeDate) + (n.end ? " 마감" : " 종료") : ""}</span></li>`).join("");
+  `<li><a href="${href(n)}">${esc(n.title)}</a><span>${n.closeDate ? fmt(n.closeDate) + (n.end ? " 마감" : " 종료") : ""}</span></li>`).join("");
 
 const upd = window.NOTICES_UPDATED;
 document.getElementById("src").textContent = upd
   ? `${upd.slice(0, 10).replace(/-/g, ".")} ${upd.slice(11, 16)}에 수집한 데이터예요.` : "";
+// 해시 주소(#n-공지번호)로 목록과 상세를 오간다. 상세 주소를 그대로 공유할 수 있다.
+const header = document.querySelector("header"), mainEl = document.getElementById("list");
+const baseTitle = document.title;
+let listY = 0, cameFromList = false;
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+const route = () => {
+  const m = location.hash.match(/^#n-(.+)$/);
+  const n = m && N.find(x => String(x.id) === decodeURIComponent(m[1]));
+  if (n) {
+    if (detailEl.hidden) { listY = window.scrollY; }
+    showDetail(n);
+    header.hidden = mainEl.hidden = true; detailEl.hidden = false;
+    document.title = `${n.title} · ${baseTitle}`;
+    window.scrollTo(0, 0);
+    document.getElementById("d-t").focus({ preventScroll: true });
+  } else {
+    const wasDetail = !detailEl.hidden;
+    header.hidden = mainEl.hidden = false; detailEl.hidden = true; detailEl.innerHTML = "";
+    document.title = baseTitle;
+    if (wasDetail) window.scrollTo(0, listY);
+    cameFromList = false;
+  }
+};
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href^='#n-']"); if (a) cameFromList = true;
+  if (e.target.closest("#back")) {
+    e.preventDefault();
+    if (cameFromList) history.back(); else { history.replaceState(null, "", location.pathname + location.search); route(); }
+  }
+});
+window.addEventListener("hashchange", route);
+route();
 if (!RAW.length) document.getElementById("grid").innerHTML =
   `<div class="empty"><p>notices.js를 찾지 못했어요. notice_crawler.py를 먼저 실행하세요.</p></div>`;
 }

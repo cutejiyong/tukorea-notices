@@ -39,6 +39,7 @@ from urllib.parse import urljoin, urlparse
 
 import anthropic
 import olefile
+import pypdfium2 as pdfium
 from PIL import Image
 import requests
 from bs4 import BeautifulSoup
@@ -60,6 +61,8 @@ MAX_IMAGES = 6                      # 글 하나당 Claude에 보낼 최대 이�
 MIN_IMAGE_SIDE = 150                # 가로·세로 모두 이보다 작으면 로고/아이콘으로 보고 건너뜀
 MAX_IMAGE_BYTES = 5 * 1024 * 1024   # Claude API 이미지 1장 제한
 MAX_PDF_BYTES = 30 * 1024 * 1024
+MAX_PREVIEW_PAGES = 2               # PDF 첨부마다 그림으로 만들 앞쪽 수. 3쪽 이상이면 상세 화면은 1쪽 + 2쪽 앞부분(흐림)만 보여준다
+PREVIEW_WIDTH = 1200                # PDF 쪽을 그림으로 바꿀 때 가로 픽셀
 MAX_BODY_CHARS = 15000
 
 CATEGORIES = ["장학금", "공모전·대회", "교육·특강", "취업·채용", "창업", "행사·체험",
@@ -563,6 +566,7 @@ def load(path: Path) -> dict[str, dict]:
 
 
 WEB_JS = Path(__file__).parent / "web" / "notices.js"
+PDF_DIR = Path(__file__).parent / "web" / "pdf"   # PDF 첨부를 쪽별 그림으로 바꿔 둔 곳(페이지에서 바로 띄움)
 
 
 def save(path: Path, items: dict[str, dict]):
@@ -576,6 +580,42 @@ def save(path: Path, items: dict[str, dict]):
         "// notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.\n"
         f"window.NOTICES_UPDATED = {json.dumps(datetime.now().isoformat(timespec='minutes'))};\n"
         f"window.NOTICES = {data};\n", encoding="utf-8")
+
+
+def make_pdf_previews(item: dict) -> list[dict]:
+    """PDF 첨부를 쪽별 JPEG로 바꿔 web/pdf/<글번호>/에 저장한다.
+    PDF는 학교 서버 주소로 <img>에 바로 띄울 수 없어서, 상세 화면에 보이려면 그림으로 만들어 둬야 한다.
+    수집 허용 범위(robots.txt) 밖이거나 받지 못한 파일은 건너뛴다(상세 화면에는 내려받기 링크만 남음)."""
+    out_dir = PDF_DIR / str(item["id"])
+    pages: list[dict] = []
+    pdfs = [a for a in item.get("attachment_links") or [] if a["name"].lower().endswith(".pdf")]
+    for k, att in enumerate(pdfs, 1):
+        data = download(att["url"])
+        if not data or len(data) > MAX_PDF_BYTES:
+            continue
+        try:
+            doc = pdfium.PdfDocument(data)
+            total = len(doc)
+            for i in range(min(total, MAX_PREVIEW_PAGES)):
+                page = doc[i]
+                img = page.render(scale=PREVIEW_WIDTH / page.get_width()).to_pil().convert("RGB")
+                out_dir.mkdir(parents=True, exist_ok=True)
+                name = f"{k}-{i + 1}.jpg"
+                img.save(out_dir / name, "JPEG", quality=80, optimize=True, progressive=True)
+                pages.append({"src": f"pdf/{item['id']}/{name}", "file": att["name"],
+                              "page": i + 1, "pages": total})
+            doc.close()
+        except Exception as e:  # 깨지거나 암호가 걸린 PDF
+            print(f"    ! PDF 미리보기 실패: {att['name']} ({e})")
+    print(f"    PDF 미리보기: {item['id']} - {len(pages)}쪽")
+    return pages
+
+
+def fill_pdf_previews(items: dict[str, dict]):
+    """아직 PDF 미리보기를 만들지 않은 글(pdf_pages 키가 없는 글)만 처리한다. 한 번 만들면 다시 받지 않는다."""
+    for item in items.values():
+        if "pdf_pages" not in item:
+            item["pdf_pages"] = make_pdf_previews(item)
 
 
 # ---------------------------------------------------------------- 직접 입력(포털 공지)
@@ -861,6 +901,7 @@ def main():
         if args.dry_run:
             print("\n--dry-run: Claude 호출과 파일 저장을 건너뛰었습니다.")
             return
+        fill_pdf_previews(items)
 
     today = date.today()
     for item in items.values():
@@ -877,6 +918,11 @@ def main():
     if usage_summary():
         print(usage_summary())
     print(f"\n저장 완료: {out_path.resolve()}")
+
+
+def keep_previews(old: dict | None) -> dict:
+    """--refresh로 다시 정리할 때 이미 만든 PDF 미리보기는 그대로 둔다."""
+    return {"pdf_pages": old["pdf_pages"]} if old and "pdf_pages" in old else {}
 
 
 def crawl(client, args, items: dict[str, dict], out_path: Path) -> list[str]:
@@ -902,6 +948,9 @@ def crawl(client, args, items: dict[str, dict], out_path: Path) -> list[str]:
                     "id": article_id, "source": "컴퓨터공학부 학부공지", "url": article["url"],
                     "title": article["title"], "posted": article["posted"],
                     "attachments": [a["name"] for a in article["attachments"]],
+                    "images": article["images"][:MAX_IMAGES],
+                    "attachment_links": article["attachments"],
+                    **keep_previews(items.get(article_id)),
                     **basic_extract(article), "ai_done": False,
                     "extracted_by": "규칙 기반(AI 정리 대기)",
                     "processed_at": datetime.now().isoformat(timespec="seconds"),
@@ -935,6 +984,9 @@ def crawl(client, args, items: dict[str, dict], out_path: Path) -> list[str]:
                 "title": article["title"],
                 "posted": article["posted"],
                 "attachments": [a["name"] for a in article["attachments"]],
+                "images": article["images"][:MAX_IMAGES],
+                "attachment_links": article["attachments"],
+                **keep_previews(items.get(article_id)),
                 **extracted,
                 "ai_done": True,
                 "extracted_by": MODEL,
