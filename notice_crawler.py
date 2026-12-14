@@ -14,12 +14,14 @@
     python notice_crawler.py --pages 3       # 3페이지까지
     python notice_crawler.py --limit 3       # 테스트용: 3개만 처리
     python notice_crawler.py --refresh       # 이미 처리한 글도 다시 분석
+    python notice_crawler.py --paste 공지.txt --url https://...   # 포털 공지 직접 입력
 
 API 키 없이 수집만 점검:  python notice_crawler.py --dry-run --limit 3
 """
 
 import argparse
 import base64
+import hashlib
 import io
 import json
 import os
@@ -177,7 +179,13 @@ def parse_article(article_id: str) -> dict:
         posted = m.group(1).replace(".", "-")
 
     content = first(soup, [".view-con", ".artclView", ".artclContents", ".bbs_view"]) or soup.body
-    body_text = content.get_text("\n", strip=True)[:MAX_BODY_CHARS]
+    body_text = block_text(content)[:MAX_BODY_CHARS]
+
+    links = []
+    for a in content.find_all("a", href=True):
+        href = urljoin(url, a["href"])
+        if href.startswith("http") and "download.do" not in href and href not in [l["url"] for l in links]:
+            links.append({"text": a.get_text(" ", strip=True)[:60], "url": href})
 
     images = []
     for img in content.find_all("img"):
@@ -200,7 +208,24 @@ def parse_article(article_id: str) -> dict:
         attachments.append({"name": name, "url": href})
 
     return {"id": article_id, "url": url, "title": title, "posted": posted,
-            "body_text": body_text, "images": images, "attachments": attachments}
+            "body_text": body_text, "links": links, "images": images, "attachments": attachments}
+
+
+BLOCK_TAGS = ["p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "table", "ul", "ol"]
+
+
+def block_text(node) -> str:
+    """에디터가 글자마다 span으로 쪼갠 본문을, 문단(블록) 단위 줄바꿈으로 다시 붙인다."""
+    node = BeautifulSoup(str(node), "html.parser")
+    for br in node.find_all("br"):
+        br.replace_with("\n")
+    for tag in node.find_all(BLOCK_TAGS):
+        tag.insert_after("\n")
+    for cell in node.find_all(["td", "th"]):
+        cell.insert_after(" | ")
+    text = node.get_text("")
+    lines = (re.sub(r"[ \t\u00a0]+", " ", line).strip(" |") for line in text.splitlines())
+    return "\n".join(line for line in lines if line)
 
 
 # ---------------------------------------------------------------- 파일 처리
@@ -376,12 +401,14 @@ def build_content_blocks(article: dict) -> tuple[list[dict], list[str]]:
             add_image(data, name)
 
     att_names = ", ".join(a["name"] for a in article["attachments"]) or "없음"
+    links_text = "; ".join(f"{l['text']} -> {l['url']}" for l in article.get("links", [])) or "없음"
     text = (
         f"게시판: 한국공학대학교 컴퓨터공학부 학부공지\n"
         f"제목: {article['title']}\n"
         f"작성일: {article['posted'] or '알 수 없음'}\n"
         f"원문: {article['url']}\n"
-        f"첨부파일 목록: {att_names}\n\n"
+        f"첨부파일 목록: {att_names}\n"
+        f"본문 링크: {links_text}\n\n"
         f"[본문 텍스트]\n{article['body_text'] or '(본문 텍스트 없음 - 이미지 확인 필요)'}\n"
     )
     if extra_texts:
@@ -400,6 +427,7 @@ SAVE_TOOL = {
     "input_schema": {
         "type": "object",
         "properties": {
+            "short_title": {"type": "string", "description": "카드에 쓸 짧은 제목(30자 안팎, 기관 말머리 제외)"},
             "category": {"type": "string", "enum": CATEGORIES},
             "summary": {"type": "string", "description": "학생 입장에서 무엇을 얻을 수 있는지 1~2문장 요약"},
             "benefits": {"type": "array", "items": {"type": "string"},
@@ -408,14 +436,16 @@ SAVE_TOOL = {
             "apply_start": {**NULLABLE_STR, "description": "신청 시작일 YYYY-MM-DD"},
             "apply_end": {**NULLABLE_STR, "description": "신청 마감일 YYYY-MM-DD"},
             "event_dates": {**NULLABLE_STR, "description": "행사/교육/시험 일정(자유 형식)"},
+            "event_end": {**NULLABLE_STR, "description": "행사/교육/대회의 마지막 날 YYYY-MM-DD (신청 마감일이 없을 때 상태 판단에 씀)"},
             "always_open": {"type": "boolean", "description": "상시 모집/상시 혜택이면 true"},
+            "info_only": {"type": "boolean", "description": "신청할 것이 없는 단순 안내(학사 변경, 수강 제한 등)면 true"},
             "how_to_apply": {**NULLABLE_STR, "description": "신청 방법(제출 서류 포함)"},
             "apply_links": {"type": "array", "items": {"type": "string"}, "description": "신청 링크/URL"},
             "contact": {**NULLABLE_STR, "description": "문의처(부서, 전화, 이메일)"},
             "missing_info": {"type": "array", "items": {"type": "string"},
                              "description": "확인할 수 없었던 항목과 이유"},
         },
-        "required": ["category", "summary", "benefits", "always_open", "missing_info"],
+        "required": ["short_title", "category", "summary", "benefits", "always_open", "info_only", "missing_info"],
     },
 }
 
@@ -429,6 +459,8 @@ def system_prompt() -> str:
         "확인할 수 없는 항목은 null로 두고 missing_info에 적으세요.\n"
         "- 날짜에 연도가 없으면 작성일을 기준으로 가장 자연스러운 연도를 붙이세요.\n"
         "- 제목에 적힌 신청 기간(예: '신청 기간 12.1~12.13')도 근거로 사용하세요.\n"
+        "- 신청 링크는 본문 링크 목록이나 이미지에 실제로 적힌 주소만 쓰세요. QR 코드는 주소를 읽지 말고 "
+        "how_to_apply에 'QR 코드로 신청'이라고 적으세요.\n"
         "- 모든 값은 한국어로, 짧고 명확하게 쓰세요."
     )
 
@@ -467,16 +499,23 @@ def extract_with_claude(client: anthropic.Anthropic, blocks: list[dict]) -> dict
 
 
 # ---------------------------------------------------------------- 상태 계산/저장
+def _parse_date(s: str | None) -> date | None:
+    try:
+        return datetime.strptime(s, "%Y-%m-%d").date() if s else None
+    except ValueError:
+        return None
+
+
 def compute_status(item: dict, today: date) -> str:
+    """web/index.html의 상태 계산과 같은 규칙이다. 한쪽을 바꾸면 다른 쪽도 바꾼다."""
+    if item.get("info_only"):
+        return "안내"
     if item.get("always_open"):
         return "상시"
-    end = item.get("apply_end")
-    if not end:
-        return "확인필요"
-    try:
-        end_date = datetime.strptime(end, "%Y-%m-%d").date()
-    except ValueError:
-        return "확인필요"
+    end_date = _parse_date(item.get("apply_end"))
+    if not end_date:
+        event_end = _parse_date(item.get("event_end"))
+        return "마감" if event_end and event_end < today else "확인필요"
     if end_date < today:
         return "마감"
     if (end_date - today).days <= 7:
@@ -490,9 +529,74 @@ def load(path: Path) -> dict[str, dict]:
     return {}
 
 
+WEB_JS = Path(__file__).parent / "web" / "notices.js"
+
+
 def save(path: Path, items: dict[str, dict]):
-    ordered = sorted(items.values(), key=lambda x: int(x["id"]), reverse=True)
-    path.write_text(json.dumps(ordered, ensure_ascii=False, indent=2), encoding="utf-8")
+    ordered = sorted(items.values(), key=lambda x: (x.get("posted") or "", x["id"]), reverse=True)
+    data = json.dumps(ordered, ensure_ascii=False, indent=2)
+    if path.exists() and WEB_JS.exists() and path.read_text(encoding="utf-8") == data:
+        return  # 바뀐 게 없으면 파일을 건드리지 않는다(정기 실행 때 빈 커밋 방지)
+    path.write_text(data, encoding="utf-8")
+    # 페이지가 파일로 바로 열려도(file://) 읽을 수 있게 스크립트 형태로도 저장
+    WEB_JS.write_text(
+        "// notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.\n"
+        f"window.NOTICES_UPDATED = {json.dumps(datetime.now().isoformat(timespec='minutes'))};\n"
+        f"window.NOTICES = {data};\n", encoding="utf-8")
+
+
+# ---------------------------------------------------------------- 직접 입력(포털 공지)
+def paste_blocks(text: str, title: str | None, url: str | None) -> list[dict]:
+    prompt = (
+        "게시판: 한국공학대학교 포털 등에서 학생이 직접 복사해 붙여넣은 공지\n"
+        f"제목: {title or '(제목 없음 - 본문에서 판단)'}\n"
+        f"원문: {url or '(링크 없음)'}\n\n"
+        f"[붙여넣은 본문]\n{text[:MAX_BODY_CHARS]}\n\n"
+        "위 내용을 읽고 save_notice 도구로 정보를 저장하세요."
+    )
+    return [{"type": "text", "text": prompt}]
+
+
+def run_paste(client, args, items: dict[str, dict]) -> list[str]:
+    src = sys.stdin.read() if args.paste == "-" else Path(args.paste).read_text(encoding="utf-8")
+    src = src.strip()
+    if not src:
+        sys.exit("붙여넣은 내용이 비어 있습니다.")
+    item_id = "p" + hashlib.sha1(src.encode()).hexdigest()[:10]
+    print(f"직접 입력 공지 분석 중... (모델: {MODEL})")
+    extracted = extract_with_claude(client, paste_blocks(src, args.title, args.url))
+    if not args.url:
+        extracted.setdefault("missing_info", []).append("원문 링크가 없어 내용을 다시 확인할 수 없음")
+    items[item_id] = {
+        "id": item_id,
+        "source": "직접 입력",
+        "url": args.url,
+        "title": args.title or extracted.get("short_title") or "직접 입력한 공지",
+        "posted": date.today().isoformat(),
+        "attachments": [],
+        **extracted,
+        "extracted_by": MODEL,
+        "processed_at": datetime.now().isoformat(timespec="seconds"),
+    }
+    return [item_id]
+
+
+def write_new_report(path: Path, new_ids: list[str], items: dict[str, dict]):
+    """알림용: 이번 실행에서 새로 생긴 항목 중 지금 신청할 수 있는 것만 마크다운으로 쓴다."""
+    useful = [items[i] for i in new_ids if items[i]["status"] in ("마감임박", "신청가능", "상시", "확인필요")]
+    if not useful:
+        path.unlink(missing_ok=True)
+        return
+    lines = []
+    for it in sorted(useful, key=lambda x: x.get("apply_end") or "9999"):
+        end = f"마감 {it['apply_end']}" if it.get("apply_end") else it["status"]
+        lines.append(f"- **[{it['category']}] {it.get('short_title') or it['title']}** ({end})")
+        if it.get("summary"):
+            lines.append(f"  - {it['summary']}")
+        if it.get("url"):
+            lines.append(f"  - 원문: {it['url']}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"새 혜택 {len(useful)}건을 {path}에 적었습니다.")
 
 
 # ---------------------------------------------------------------- main
@@ -504,6 +608,12 @@ def main():
     ap.add_argument("--refresh", action="store_true", help="이미 처리한 글도 다시 분석")
     ap.add_argument("--dry-run", action="store_true",
                     help="Claude를 부르지 않고 수집·다운로드만 점검 (API 키 불필요, 결과 파일 안 씀)")
+    ap.add_argument("--paste", metavar="파일|-",
+                    help="학교 사이트를 수집하지 않고, 직접 복사한 공지 텍스트(파일 또는 - 로 표준입력)를 정리해 추가")
+    ap.add_argument("--url", help="--paste와 함께: 공지 원문 링크")
+    ap.add_argument("--title", help="--paste와 함께: 공지 제목")
+    ap.add_argument("--new-report", metavar="파일",
+                    help="이번 실행에서 새로 생긴 신청 가능 혜택을 마크다운으로 저장 (알림용)")
     args = ap.parse_args()
 
     if args.dry_run:
@@ -514,7 +624,34 @@ def main():
         client = anthropic.Anthropic()
     out_path = Path(args.out)
     items = load(out_path)
+    new_ids: list[str] = []
 
+    if args.paste:
+        if args.dry_run:
+            sys.exit("--paste는 Claude 호출이 필요해서 --dry-run과 함께 쓸 수 없습니다.")
+        new_ids = run_paste(client, args, items)
+    else:
+        new_ids = crawl(client, args, items, out_path)
+        if args.dry_run:
+            print("\n--dry-run: Claude 호출과 파일 저장을 건너뛰었습니다.")
+            return
+
+    today = date.today()
+    for item in items.values():
+        item["status"] = compute_status(item, today)
+    save(out_path, items)
+    if args.new_report:
+        write_new_report(Path(args.new_report), new_ids, items)
+
+    order = {"마감임박": 0, "신청가능": 1, "상시": 2, "확인필요": 3, "안내": 4, "마감": 5}
+    print("\n=== 정리 결과 ===")
+    for item in sorted(items.values(), key=lambda x: (order[x["status"]], x.get("apply_end") or "")):
+        end = item.get("apply_end") or "-"
+        print(f"[{item['status']:<4}] ({item['category']}) {(item.get('short_title') or item['title'])[:45]}  마감:{end}")
+    print(f"\n저장 완료: {out_path.resolve()}")
+
+
+def crawl(client, args, items: dict[str, dict], out_path: Path) -> list[str]:
     print(f"목록 수집 중... ({args.pages}페이지)")
     ids = fetch_article_ids(args.pages)
     print(f"글 {len(ids)}개 발견")
@@ -524,12 +661,13 @@ def main():
         todo = todo[: args.limit]
     print(f"새로 분석할 글: {len(todo)}개 (모델: {MODEL})\n")
 
+    done: list[str] = []
     for n, article_id in enumerate(todo, 1):
         try:
             article = parse_article(article_id)
             print(f"[{n}/{len(todo)}] {article['title'][:60]}")
             print(f"    본문 {len(article['body_text'])}자, 이미지 {len(article['images'])}개, "
-                  f"첨부 {len(article['attachments'])}개")
+                  f"첨부 {len(article['attachments'])}개, 링크 {len(article['links'])}개")
             blocks, notes = build_content_blocks(article)
             if args.dry_run:
                 kinds = [b["type"] for b in blocks]
@@ -537,40 +675,33 @@ def main():
                       f"PDF {kinds.count('document')}개, 텍스트 {len(blocks[-1]['text'])}자")
                 for a in article["attachments"]:
                     print(f"      첨부: {a['name']}")
+                for l in article["links"]:
+                    print(f"      링크: {l['url']}")
                 for note in notes:
                     print(f"      메모: {note}")
                 continue
             extracted = extract_with_claude(client, blocks)
             if notes:
                 extracted.setdefault("missing_info", []).extend(notes)
+            is_new = article_id not in items
             items[article_id] = {
                 "id": article_id,
+                "source": "컴퓨터공학부 학부공지",
                 "url": article["url"],
                 "title": article["title"],
                 "posted": article["posted"],
                 "attachments": [a["name"] for a in article["attachments"]],
                 **extracted,
+                "extracted_by": MODEL,
                 "processed_at": datetime.now().isoformat(timespec="seconds"),
             }
+            items[article_id]["status"] = compute_status(items[article_id], date.today())
             save(out_path, items)  # 한 건마다 저장(중간에 멈춰도 결과 보존)
+            if is_new:
+                done.append(article_id)
         except Exception as e:
             print(f"    ! 실패: {e}")
-
-    if args.dry_run:
-        print("\n--dry-run: Claude 호출과 파일 저장을 건너뛰었습니다.")
-        return
-
-    today = date.today()
-    for item in items.values():
-        item["status"] = compute_status(item, today)
-    save(out_path, items)
-
-    order = {"마감임박": 0, "신청가능": 1, "상시": 2, "확인필요": 3, "마감": 4}
-    print("\n=== 정리 결과 ===")
-    for item in sorted(items.values(), key=lambda x: (order[x["status"]], x.get("apply_end") or "")):
-        end = item.get("apply_end") or "-"
-        print(f"[{item['status']:<4}] ({item['category']}) {item['title'][:45]}  마감:{end}")
-    print(f"\n저장 완료: {out_path.resolve()}")
+    return done
 
 
 if __name__ == "__main__":
