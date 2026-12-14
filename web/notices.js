@@ -1,5 +1,5 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-14T12:12";
+window.NOTICES_UPDATED = "2026-12-14T12:29";
 window.NOTICES = [
   {
     "id": "155305",
@@ -32,7 +32,16 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "마감",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000360/20261111184816904_50EVCDP8.png"
+    ],
+    "attachment_links": [
+      {
+        "name": "2026학년도 컴퓨터공학부 특성화장학금 선정기준.pdf",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52603/download.do"
+      }
+    ]
   },
   {
     "id": "155300",
@@ -66,7 +75,13 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "마감임박",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000364/KakaoTalk_20261203_160826293.png",
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000364/AI융합대학_융합전공_설명회_포스터_3.png",
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000364/AI융합대학_융합전공·마이크로디그리_이수_완료_지원금_안내_포스터_1.png"
+    ],
+    "attachment_links": []
   },
   {
     "id": "154925",
@@ -93,7 +108,9 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "안내",
-    "ai_done": true
+    "ai_done": true,
+    "images": [],
+    "attachment_links": []
   },
   {
     "id": "154806",
@@ -130,7 +147,21 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "마감",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000360/20261111184816904_50EVCDP8.png",
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000360/HYU_Pre-TeX-Corps_홍보_포스터.png"
+    ],
+    "attachment_links": [
+      {
+        "name": "2026년 HYU Pre-TeX-Corps 프로그램 참가팀 모집 공고.pdf",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52184/download.do"
+      },
+      {
+        "name": "HYU Pre-TeX-Corps 홍보 포스터.pdf",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52185/download.do"
+      }
+    ]
   },
   {
     "id": "154786",
@@ -166,7 +197,17 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "마감",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000360/20261111184816904_50EVCDP8.png",
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000360/경기XR센터_인사이트_투어_홍보_포스터_.png"
+    ],
+    "attachment_links": [
+      {
+        "name": "경기XR센터 인사이트 투어 홍보 포스터 .png",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52177/download.do"
+      }
+    ]
   },
   {
     "id": "154669",
@@ -198,7 +239,16 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "마감",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000359/[메카학부]_로봇_프로그래밍_경진대회_포스터.png"
+    ],
+    "attachment_links": [
+      {
+        "name": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52080/download.do"
+      }
+    ]
   },
   {
     "id": "154534",
@@ -234,7 +284,20 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "상시",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000357/20261103105821707_YOZ9KGGH.png"
+    ],
+    "attachment_links": [
+      {
+        "name": "[쌍용교육센터] 자바 풀스택 개발자 부트캠프 홍보 포스터.png",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52020/download.do"
+      },
+      {
+        "name": "[쌍용교육센터] 개발자 취업교육 과정 안내.png",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52079/download.do"
+      }
+    ]
   },
   {
     "id": "154457",
@@ -268,7 +331,11 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "마감",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000356/코어업_프로그램_포스터_수정.png"
+    ],
+    "attachment_links": []
   },
   {
     "id": "154455",
@@ -302,7 +369,11 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "마감",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000356/학과별_프로그램_포스터.png"
+    ],
+    "attachment_links": []
   },
   {
     "id": "154386",
@@ -338,7 +409,18 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "상시",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000354/20261028150707704_D9GN0M7E.png",
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000355/절차_1.png",
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000354/260324_AICE-%EC%A0%9C%ED%9C%B4%EB%8C%80%ED%95%99-%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-%EC%95%88%EB%82%B4%EB%AC%B8.jpg"
+    ],
+    "attachment_links": [
+      {
+        "name": "AICE_제휴대학_outline.pdf",
+        "url": "https://ce.tukorea.ac.kr/bbs/sw/1422/51936/download.do"
+      }
+    ]
   },
   {
     "id": "147703",
@@ -378,7 +460,25 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "마감",
-    "ai_done": true
+    "ai_done": true,
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000363/20261130220107378_B7I3K3VS.png",
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000364/2026-12-03_[컴퓨터공학부-최종]_2026_학년도_학부_특성화장학금_선정기준.png"
+    ],
+    "attachment_links": [
+      {
+        "name": "2026학년도 컴퓨터공학부 특성화장학금 선정기준.pdf",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52604/download.do"
+      },
+      {
+        "name": "첨부1.2026년 컴퓨터공학부 특성화장학금 신청서(학부양식).hwp",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52605/download.do"
+      },
+      {
+        "name": "첨부2.EH 참여 확인서(학부양식).hwp",
+        "url": "https://ce.tukorea.ac.kr/bbs/ce/201/52606/download.do"
+      }
+    ]
   },
   {
     "id": "146362",
@@ -405,6 +505,8 @@ window.NOTICES = [
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
     "status": "안내",
-    "ai_done": true
+    "ai_done": true,
+    "images": [],
+    "attachment_links": []
   }
 ];

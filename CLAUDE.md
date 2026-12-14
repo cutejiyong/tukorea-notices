@@ -8,7 +8,7 @@
 
 - `notice_crawler.py`: 컴퓨터공학부 학부공지(201번 게시판)를 수집하고, 본문·포스터 이미지·첨부(PDF/HWP)를 Claude API로 읽어 `notices.json`에 구조화해 저장한다. 선택자는 2026-12-14 실제 사이트로 확인했다(제목 `.view-title`, 본문 `.view-con`, 첨부 `.view-file`, 등록일 `.view-util dl.write dd`). 요청마다 robots.txt 규칙을 검사해 허용 범위 밖 주소는 자동으로 건너뛴다. `--dry-run`은 API 키 없이 수집·다운로드까지만 점검한다. Claude 추출 단계는 API 키가 없어 아직 실행하지 않았다.
 - `notices.json` / `web/notices.js`: 정리 결과. 크롤러가 둘 다 쓴다(`notices.js`는 `window.NOTICES = [...]` 형태라 `file://`로 열어도 읽힌다). 2026-12-14 1페이지 12건은 API 키가 없어 Claude Code 세션이 직접 읽고 같은 스키마로 만들었다(`extracted_by`에 표시).
-- `web/index.html`: 혜택 카드 페이지. `notices.js`를 읽고, 상태와 D-day는 열 때마다 오늘 날짜로 다시 계산한다. 상태 규칙은 크롤러의 `compute_status`와 같아야 한다.
+- `web/index.html`: 혜택 카드 페이지. 목록은 요약·기간·대상만, `#n-공지번호` 상세 화면에 포스터(학교 서버 원본을 그대로 표시, `images`·`attachment_links`)와 나머지 정보를 둔다. `notices.js`를 읽고, 상태와 D-day는 열 때마다 오늘 날짜로 다시 계산한다. 상태 규칙은 크롤러의 `compute_status`와 같아야 한다.
 - `.github/workflows/crawl.yml`: 매일 08:17(KST) 수집, 데이터 커밋, 새 혜택이 있으면 이슈로 알림. `pages.yml`: Pages가 켜져 있으면 `web/` 배포.
 - `--paste`: 포털 공지를 사용자가 직접 붙여넣어 정리한다(수집이 아니라 직접 입력이다).
 - 운영은 API 비용 없이 한다(사용자 결정, 2026-12-14): GitHub Actions가 `--no-ai`로 제목·날짜·링크만 정리하고(`ai_done: false`), 매일 09:43 Claude Code 예약 세션이 `docs/ai-daily.md` 절차로 포스터·첨부를 읽어 `ai-results/latest.json`을 push하면 `ai-merge.yml`이 `main`에 합친다. 예약 세션으로 시작됐다면 `docs/ai-daily.md`를 따른다.
