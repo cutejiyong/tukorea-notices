@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴공 혜택 모아보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 마감과 자격을 먼저 말해주는 차분한 학교 안내 데스크. 짧고 분명하게.
+   IDEA: 디렉터리형 혜택 목록. 검색과 필터가 맨 위, 가장 급한 마감은 진행 막대가 달린 알림으로.
+   PICTURE: 남색 헤더 안의 검색창 + "가장 급한 마감" 카드(남은 일수, 신청 기간 진행 막대). 그 아래 작동하는 카드 목록.
+   COLOUR and TYPE: 기관 남색 #1E3A5F, 링크 파랑 #2563EB, 혜택 초록 #15803D, 마감 빨강 #DC2626, 바탕 #F8FAFC. Noto Sans KR 한 가족, 굵기로 위계.
+   LAYOUT: 모바일 한 열 → 760px부터 헤더 2열, 카드 자동 그리드. 칩은 줄바꿈, 터치 44px, 초점 링 3px. */
+:root{color-scheme:light dark;
+--primary:light-dark(#1E3A5F,#16293f);--on-primary:#fff;
+--link:light-dark(#2563EB,#8ab4ff);--ok:light-dark(#15803D,#4ade80);--urgent:light-dark(#DC2626,#ff8a80);
+--bg:light-dark(#F8FAFC,#0b1220);--fg:light-dark(#0F172A,#e6ecf5);--card:light-dark(#FFFFFF,#111a2b);
+--muted:light-dark(#E9EEF5,#1a2638);--mfg:light-dark(#475569,#a3b1c4);--border:light-dark(#CBD5E1,#2a3a52);
+--ring:light-dark(#1E3A5F,#8ab4ff);--warnbg:light-dark(#FFF7E0,#2a2412);--warnfg:light-dark(#6B4E00,#f3d27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--card);color:var(--fg);padding:10px 14px;border-radius:8px;z-index:9}
+.skip:focus{top:12px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--primary);color:var(--on-primary);padding:clamp(28px,5vw,56px) 0 clamp(24px,4vw,44px)}
+.hgrid{display:grid;gap:24px}
+.eyebrow{font-size:14px;color:#c7d4e6;display:flex;align-items:center;gap:6px}
+header h1{font-size:clamp(28px,4.6vw,44px);line-height:1.15;font-weight:800;margin-top:8px}
+.searchbox{margin-top:20px}
+.searchbox label{display:block;font-size:14px;color:#c7d4e6;margin-bottom:6px}
+.sfield{display:flex;align-items:center;gap:10px;background:#fff;color:#0F172A;border-radius:12px;padding:0 14px;min-height:52px}
+.sfield input{flex:1;border:0;outline:0;background:transparent;font:16px "Noto Sans KR",sans-serif;color:#0F172A;min-height:50px}
+.sfield:focus-within{outline:3px solid #8ab4ff;outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:13px;color:#c7d4e6}
+.urgent{background:var(--card);color:var(--fg);border-radius:16px;padding:20px;box-shadow:0 12px 32px rgba(2,12,30,.28)}
+.urgent .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.urgent .dd{font-size:clamp(40px,6vw,56px);font-weight:800;line-height:1;color:var(--urgent)}
+.urgent h2{font-size:20px;line-height:1.35;margin:12px 0 4px}
+.urgent .sub{font-size:14px;color:var(--mfg)}
+.bar{height:8px;border-radius:99px;background:var(--muted);margin:16px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--urgent);border-radius:99px}
+.barlbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mfg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+.btn.pri{background:var(--primary);color:#fff;border:1px solid var(--primary)}
+:root[data-theme=dark] .btn.pri{background:#2563EB;border-color:#2563EB}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:#2563EB;border-color:#2563EB}}
+.btn.pri:hover{filter:brightness(1.12)}
+.btn.sec{background:transparent;color:var(--link);border:1px solid var(--border)}
+.btn.sec:hover{border-color:var(--link)}
+.urgent .btn{margin-top:14px;width:100%}
+main{padding:28px 0 40px}
+.fgroup{margin-bottom:14px}
+.fgroup h2{font-size:14px;font-weight:700;color:var(--mfg);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--fg);font:500 15px "Noto Sans KR",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--fg)}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip small{font-size:13px;opacity:.75}
+.count{font-size:15px;color:var(--mfg);margin:18px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.chead{display:flex;align-items:center;gap:10px}
+.cicon{width:40px;height:40px;border-radius:10px;background:var(--muted);color:var(--primary);display:grid;place-items:center;flex:none}
+:root[data-theme=dark] .cicon{color:#8ab4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cicon{color:#8ab4ff}}
+.cat{font-size:14px;color:var(--mfg);flex:1}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.p-open{background:light-dark(#DCFCE7,#12321f);color:var(--ok)}
+.p-soon{background:light-dark(#FEE2E2,#3a1715);color:var(--urgent)}
+.p-always{background:light-dark(#DBEAFE,#14254a);color:var(--link)}
+.p-check{background:var(--warnbg);color:var(--warnfg)}
+.p-info{background:var(--muted);color:var(--mfg)}
+.card h3{font-size:18px;line-height:1.4;font-weight:700}
+.card p{margin:0;font-size:15px;color:var(--mfg)}
+.gets{list-style:none;margin:0;padding:12px 14px;background:var(--muted);border-radius:12px;display:grid;gap:6px;font-size:15px}
+.gets li{display:flex;gap:8px;align-items:flex-start}
+.gets svg{color:var(--ok);margin-top:3px}
+.facts{display:grid;gap:8px;margin:0}
+.fact{display:grid;grid-template-columns:18px 3.4em minmax(0,1fr);gap:8px;align-items:start;font-size:14px}
+.fact svg{color:var(--mfg);margin-top:2px}
+.fact dt{color:var(--mfg)}.fact dd{margin:0;overflow-wrap:anywhere}
+.atts{display:flex;flex-wrap:wrap;gap:6px}
+.att{font-size:13px;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;border:1px dashed var(--border);color:var(--mfg)}
+.att svg{width:14px;height:14px}
+.warn{display:flex;gap:8px;background:var(--warnbg);color:var(--warnfg);border-radius:10px;padding:10px 12px;font-size:14px}
+.warn svg{margin-top:2px}
+.actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.empty{text-align:center;padding:36px 16px;border:1px dashed var(--border);border-radius:16px;color:var(--mfg)}
+.empty .btn{margin-top:12px}
+details{margin-top:32px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px 20px}
+summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:center}
+.closed{list-style:none;margin:0 0 12px;padding:0}
+.closed li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--border);font-size:15px}
+.closed a{color:var(--fg);text-decoration:none}.closed a:hover{text-decoration:underline}
+.closed span{color:var(--mfg);font-size:14px;white-space:nowrap}
+footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;color:var(--mfg)}
+@media(min-width:760px){.hgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:end;gap:40px}}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.card{animation:rise .3s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<a class="skip" href="#list">혜택 목록으로 건너뛰기</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+ <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 1 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="c-기타" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+ <symbol id="c-장학금" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+ <symbol id="c-공모전·대회" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0Z"/></symbol>
+ <symbol id="c-교육·특강" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+ <symbol id="c-취업·채용" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+ <symbol id="c-창업" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/></symbol>
+ <symbol id="c-행사·체험" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></symbol>
+ <symbol id="c-할인·자격증" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+ <symbol id="c-학사·수업" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap hgrid">
+    <div>
+      <div class="eyebrow"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span id="asof"></span></div>
+      <h1>놓치기 쉬운 컴공 혜택,<br>마감 순서로 모았어요</h1>
+      <div class="searchbox" role="search">
+        <label for="q">혜택 검색</label>
+        <div class="sfield">
+          <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="q" type="search" placeholder="예: 장학금, 할인, 취업" autocomplete="off">
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div id="hero"></div>
+  </div>
+</header>
+
+<main id="list">
+  <div class="wrap">
+    <div class="fgroup">
+      <h2 id="fs-l">상태</h2>
+      <div class="chips" id="fs" role="group" aria-labelledby="fs-l"></div>
+    </div>
+    <div class="fgroup">
+      <h2 id="fc-l">분야</h2>
+      <div class="chips" id="fc" role="group" aria-labelledby="fc-l"></div>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <details>
+      <summary id="closedSum">마감된 공지</summary>
+      <ul class="closed" id="closed"></ul>
+    </details>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    출처: 한국공학대학교 컴퓨터공학부 학부공지. <span id="src"></span> 상태와 D-day는 페이지를 여는 날짜 기준으로 계산돼요.
+    본문·포스터·첨부를 AI로 정리한 내용이라 틀릴 수 있어요. 확인하지 못한 정보는 노란 경고로 표시했어요. 신청 전에는 반드시 공지 원문을 확인하세요.
+  </div>
+</footer>
+
+<script src="notices.js"></script>
+<script>
+{
+// 데이터는 notice_crawler.py가 만드는 notices.js(window.NOTICES)에서 읽는다.
+const RAW = window.NOTICES || [];
+const N = RAW.map(r => ({
+  id: r.id, url: r.url, cat: r.category || "기타", title: r.short_title || r.title, full: r.title,
+  start: r.apply_start || null, end: r.apply_end || null, eventEnd: r.event_end || null,
+  always: !!r.always_open, info: !!r.info_only, source: r.source,
+  sum: r.summary, ben: (r.benefits || []).length ? r.benefits : null, who: r.eligibility,
+  how: r.how_to_apply, contact: r.contact, when: r.event_dates,
+  atts: (r.attachments || []).length ? r.attachments : null,
+  warn: (r.missing_info || []).length ? r.missing_info.join(" / ") : null,
+  links: (r.apply_links || []).map((l, i, a) => [a.length > 1 ? `신청 링크 ${i + 1}` : "신청 링크", l]),
+}));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic = (id, cls = "i") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const today = new Date(); today.setHours(0,0,0,0);
+const toD = s => new Date(s + "T00:00:00");
+const days = s => Math.round((toD(s) - today) / 864e5);
+const fmt = s => { const [, m, d] = s.split("-"); return `${+m}월 ${+d}일`; };
+const ddText = d => d === 0 ? "오늘 마감" : `D-${d}`;
+const ST = {open:"신청 가능",soon:"마감 임박",always:"상시",check:"확인 필요",info:"안내",closed:"마감"};
+const PC = {open:"p-open",soon:"p-soon",always:"p-always",check:"p-check",info:"p-info"};
+// notice_crawler.py의 compute_status와 같은 규칙. 한쪽을 바꾸면 다른 쪽도 바꾼다.
+for (const n of N) {
+  if (n.info) n.st = "info";
+  else if (n.always) n.st = "always";
+  else if (!n.end) n.st = n.eventEnd && days(n.eventEnd) < 0 ? "closed" : "check";
+  else { n.dd = days(n.end); n.st = n.dd < 0 ? "closed" : n.dd <= 7 ? "soon" : "open"; }
+  n.closeDate = n.end || n.eventEnd;
+}
+const rank = {soon:0,open:1,always:2,check:3,info:4};
+const live = N.filter(n => n.st !== "closed").sort((a,b) => rank[a.st]-rank[b.st] || (a.dd ?? 999)-(b.dd ?? 999));
+const closed = N.filter(n => n.st === "closed").sort((a,b) => (b.closeDate || "").localeCompare(a.closeDate || ""));
+
+document.getElementById("asof").textContent =
+  `${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일 기준 · 컴퓨터공학부 학부공지`;
+
+const c = k => N.filter(n => k.includes(n.st)).length;
+document.getElementById("stats").innerHTML =
+  [["신청 가능",c(["open","soon"])],["상시",c(["always"])],["확인 필요",c(["check"])],["마감",c(["closed"])]]
+  .map(([l,v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+
+const u = live.find(n => n.dd != null);
+const hero = document.getElementById("hero");
+if (u) {
+  let pct = null;
+  if (u.start) { const tot = toD(u.end) - toD(u.start), gone = today - toD(u.start); pct = Math.max(0, Math.min(100, Math.round(gone / tot * 100))); }
+  hero.innerHTML = `
+  <section class="urgent" aria-labelledby="u-t">
+    <div class="top"><span class="pill ${PC[u.st]}">${ic("i-clock")}가장 급한 마감</span><span class="cat" style="flex:none">${esc(u.cat)}</span></div>
+    <div class="dd" style="margin-top:14px">${ddText(u.dd)}</div>
+    <h2 id="u-t">${esc(u.title)}</h2>
+    <div class="sub">${u.start ? fmt(u.start) + " ~ " : ""}${fmt(u.end)} 마감</div>
+    ${pct != null ? `<div class="bar" role="progressbar" aria-label="신청 기간 경과" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <div class="barlbl"><span>신청 기간 ${pct}% 지남</span><span>${u.dd}일 남음</span></div>` : ""}
+    ${u.url ? `<a class="btn pri" href="${esc(u.url)}">공지 원문 보기 ${ic("i-ext")}</a>` : ""}
+  </section>`;
+} else {
+  hero.innerHTML = `<section class="urgent"><h2>지금 마감이 다가오는 혜택은 없어요</h2><p class="sub">상시 혜택을 아래에서 확인하세요.</p></section>`;
+}
+
+const fact = (icon, label, val) => val ? `<div class="fact">${ic(icon)}<dt>${label}</dt><dd>${esc(val)}</dd></div>` : "";
+const card = n => {
+  const period = n.end ? `${n.start ? fmt(n.start) + " ~ " : ""}${fmt(n.end)}${n.dd != null ? ` (${ddText(n.dd)})` : ""}` : n.always ? "상시" : "";
+  const src = n.source && n.source !== "컴퓨터공학부 학부공지" ? `<span class="cat" style="flex:none">${esc(n.source)}</span>` : "";
+  return `
+  <article class="card">
+    <div class="chead">
+      <div class="cicon">${ic("c-" + n.cat)}</div>
+      <span class="cat">${esc(n.cat)}</span>${src}
+      <span class="pill ${PC[n.st]}">${n.st === "soon" || n.st === "open" ? ddText(n.dd) : ST[n.st]}</span>
+    </div>
+    <h3>${esc(n.title)}</h3>
+    ${n.sum ? `<p>${esc(n.sum)}</p>` : ""}
+    ${n.ben ? `<ul class="gets" aria-label="받을 수 있는 것">${n.ben.map(b => `<li>${ic("i-check")}<span>${esc(b)}</span></li>`).join("")}</ul>` : ""}
+    <dl class="facts">
+      ${fact("i-users","대상",n.who)}${fact("i-cal","기간",period)}${fact("i-cal","일정",n.when)}${fact("i-send","신청",n.how)}${fact("i-phone","문의",n.contact)}
+    </dl>
+    ${n.atts ? `<div class="atts" aria-label="첨부파일">${n.atts.map(a => `<span class="att">${ic("i-clip")}${esc(a)}</span>`).join("")}</div>` : ""}
+    ${n.warn ? `<div class="warn">${ic("i-alert")}<span>${esc(n.warn)}</span></div>` : ""}
+    <div class="actions">
+      ${n.url ? `<a class="btn pri" href="${esc(n.url)}" title="${esc(n.full)}">공지 원문 ${ic("i-ext")}</a>` : ""}
+      ${(n.links || []).map(([t,l]) => `<a class="btn sec" href="${esc(l)}">${esc(t)} ${ic("i-ext")}</a>`).join("")}
+    </div>
+  </article>`;
+};
+
+const SF = [["all","전체"],["open","신청 가능"],["always","상시"],["check","확인 필요"],["info","안내"]];
+const cats = ["all", ...new Set(live.map(n => n.cat))];
+let st = "all", cat = "all", q = "";
+try { st = localStorage.getItem("tuk-st") || "all"; } catch (e) {}
+const fs = document.getElementById("fs"), fc = document.getElementById("fc"), grid = document.getElementById("grid"), count = document.getElementById("count");
+const matchSt = n => st === "all" || n.st === st || (st === "open" && n.st === "soon");
+const matchQ = n => !q || [n.title, n.full, n.sum, n.cat, n.who, n.how, ...(n.ben || [])].join(" ").toLowerCase().includes(q);
+const render = () => {
+  fs.innerHTML = SF.map(([k,l]) => {
+    const num = live.filter(n => (k === "all" || n.st === k || (k === "open" && n.st === "soon"))).length;
+    return `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === st}">${l} <small>${num}</small></button>`;
+  }).join("");
+  fc.innerHTML = cats.map(k => `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${k === cat}">${k === "all" ? "전체 분야" : ic("c-" + k) + esc(k)}</button>`).join("");
+  const list = live.filter(n => matchSt(n) && (cat === "all" || n.cat === cat) && matchQ(n));
+  count.textContent = `혜택 ${list.length}개`;
+  grid.innerHTML = list.length ? list.map(card).join("") :
+    `<div class="empty"><p>조건에 맞는 혜택이 없어요.</p><button type="button" class="btn sec" id="reset">필터 초기화</button></div>`;
+};
+fs.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st = b.dataset.k; try { localStorage.setItem("tuk-st", st); } catch (e) {} render(); });
+fc.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cat = b.dataset.k; render(); });
+grid.addEventListener("click", e => { if (e.target.id === "reset") { st = "all"; cat = "all"; q = ""; document.getElementById("q").value = ""; render(); } });
+document.getElementById("q").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+render();
+
+document.getElementById("closedSum").textContent = `마감된 공지 ${closed.length}개`;
+document.getElementById("closed").innerHTML = closed.map(n =>
+  `<li>${n.url ? `<a href="${esc(n.url)}">${esc(n.title)}</a>` : esc(n.title)}<span>${n.closeDate ? fmt(n.closeDate) + (n.end ? " 마감" : " 종료") : ""}</span></li>`).join("");
+
+const upd = window.NOTICES_UPDATED;
+document.getElementById("src").textContent = upd
+  ? `${upd.slice(0, 10).replace(/-/g, ".")} ${upd.slice(11, 16)}에 수집한 데이터예요.` : "";
+if (!RAW.length) document.getElementById("grid").innerHTML =
+  `<div class="empty"><p>notices.js를 찾지 못했어요. notice_crawler.py를 먼저 실행하세요.</p></div>`;
+}
+</script>
+</body>
+</html>

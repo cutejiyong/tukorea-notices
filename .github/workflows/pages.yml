@@ -1,0 +1,39 @@
+# web/ 폴더를 GitHub Pages로 배포한다(휴대폰에서 보기용).
+# 켜는 법: Settings > Pages > Build and deployment > Source 를 "GitHub Actions"로 바꾼다.
+# Pages를 켜기 전에는 이 워크플로가 실행되지 않는다.
+name: 페이지 배포
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**"]
+  workflow_run:
+    workflows: ["공지 수집"]   # 봇이 올린 데이터 커밋은 push 이벤트를 만들지 않아서 수집이 끝난 뒤에 배포한다
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4
