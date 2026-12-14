@@ -461,8 +461,31 @@ def system_prompt() -> str:
         "- 제목에 적힌 신청 기간(예: '신청 기간 12.1~12.13')도 근거로 사용하세요.\n"
         "- 신청 링크는 본문 링크 목록이나 이미지에 실제로 적힌 주소만 쓰세요. QR 코드는 주소를 읽지 말고 "
         "how_to_apply에 'QR 코드로 신청'이라고 적으세요.\n"
-        "- 모든 값은 한국어로, 짧고 명확하게 쓰세요."
+        "- 모든 값은 한국어로, 짧고 명확하게 쓰세요.\n"
+        "- 다른 말 없이 save_notice 도구를 정확히 한 번 호출해 결과를 저장하세요."
     )
+
+
+# 실행 중 사용한 토큰(비용 확인용). 가격은 2026-11 기준 Claude API 정가, 달러/100만 토큰.
+PRICES = {"claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50), "claude-opus-5-5": (4.0, 20.0)}
+USAGE = {"input": 0, "output": 0, "calls": 0}
+
+
+def track_usage(usage):
+    USAGE["input"] += (usage.input_tokens or 0) + (getattr(usage, "cache_read_input_tokens", 0) or 0) \
+        + (getattr(usage, "cache_creation_input_tokens", 0) or 0)
+    USAGE["output"] += usage.output_tokens or 0
+    USAGE["calls"] += 1
+
+
+def usage_summary() -> str:
+    if not USAGE["calls"]:
+        return ""
+    line = f"Claude 호출 {USAGE['calls']}회, 입력 {USAGE['input']:,} 토큰, 출력 {USAGE['output']:,} 토큰"
+    if MODEL in PRICES:
+        pin, pout = PRICES[MODEL]
+        line += f", 약 ${USAGE['input'] * pin / 1e6 + USAGE['output'] * pout / 1e6:.3f}"
+    return line
 
 
 def extract_with_claude(client: anthropic.Anthropic, blocks: list[dict]) -> dict:
@@ -476,14 +499,21 @@ def extract_with_claude(client: anthropic.Anthropic, blocks: list[dict]) -> dict
         if i > 0 and len(content) == len(attempts[i - 1]):
             continue
         try:
-            resp = client.messages.create(
+            # 최신 모델은 특정 도구 강제 호출(tool_choice type "tool")을 거부하므로 auto + 지시문으로 부른다.
+            # fallbacks="default": 안전 분류기가 드물게 거절하면 서버가 다른 모델로 이어서 처리한다.
+            resp = client.beta.messages.create(
                 model=MODEL,
-                max_tokens=2000,
+                max_tokens=16000,
                 system=system_prompt(),
                 tools=[SAVE_TOOL],
-                tool_choice={"type": "tool", "name": "save_notice"},
+                tool_choice={"type": "auto"},
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
                 messages=[{"role": "user", "content": content}],
             )
+            track_usage(resp.usage)
+            if resp.stop_reason == "refusal":
+                raise RuntimeError("모델이 이 공지 처리를 거절했습니다.")
             for block in resp.content:
                 if block.type == "tool_use":
                     result = dict(block.input)
@@ -648,6 +678,8 @@ def main():
     for item in sorted(items.values(), key=lambda x: (order[x["status"]], x.get("apply_end") or "")):
         end = item.get("apply_end") or "-"
         print(f"[{item['status']:<4}] ({item['category']}) {(item.get('short_title') or item['title'])[:45]}  마감:{end}")
+    if usage_summary():
+        print(usage_summary())
     print(f"\n저장 완료: {out_path.resolve()}")
 
 
