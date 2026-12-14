@@ -61,7 +61,7 @@ MAX_IMAGES = 6                      # 글 하나당 Claude에 보낼 최대 이�
 MIN_IMAGE_SIDE = 150                # 가로·세로 모두 이보다 작으면 로고/아이콘으로 보고 건너뜀
 MAX_IMAGE_BYTES = 5 * 1024 * 1024   # Claude API 이미지 1장 제한
 MAX_PDF_BYTES = 30 * 1024 * 1024
-MAX_PREVIEW_PAGES = 6               # 상세 화면에 그림으로 보여줄 PDF 첨부의 최대 쪽 수(파일당)
+MAX_PREVIEW_PAGES = 2               # PDF 첨부마다 그림으로 만들 앞쪽 수. 3쪽 이상이면 상세 화면은 1쪽 + 2쪽 앞부분(흐림)만 보여준다
 PREVIEW_WIDTH = 1200                # PDF 쪽을 그림으로 바꿀 때 가로 픽셀
 MAX_BODY_CHARS = 15000
 

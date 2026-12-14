@@ -1,5 +1,5 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-14T12:37";
+window.NOTICES_UPDATED = "2026-12-14T12:41";
 window.NOTICES = [
   {
     "id": "155305",
@@ -291,30 +291,6 @@ window.NOTICES = [
         "src": "pdf/154669/1-2.jpg",
         "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
         "page": 2,
-        "pages": 8
-      },
-      {
-        "src": "pdf/154669/1-3.jpg",
-        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
-        "page": 3,
-        "pages": 8
-      },
-      {
-        "src": "pdf/154669/1-4.jpg",
-        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
-        "page": 4,
-        "pages": 8
-      },
-      {
-        "src": "pdf/154669/1-5.jpg",
-        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
-        "page": 5,
-        "pages": 8
-      },
-      {
-        "src": "pdf/154669/1-6.jpg",
-        "file": "[메카트로닉스공학부] 2026 제7회 로봇 프로그래밍 경진대회_요강.pdf",
-        "page": 6,
         "pages": 8
       }
     ]

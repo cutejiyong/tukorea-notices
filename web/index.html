@@ -129,7 +129,14 @@ main{padding:28px 0 40px}
 .pdfgroup+.pdfgroup{margin-top:12px}
 .pdfgroup h3{font-size:15px;font-weight:700;display:flex;gap:6px;align-items:flex-start;color:var(--mfg)}
 .pdfgroup h3 svg{margin-top:2px}
-.pdfmore{margin:0;font-size:14px;color:var(--mfg)}
+.teaser{border-bottom:0;border-radius:14px 14px 0 0;margin-top:-6px}
+.teaser .crop{position:relative;overflow:hidden;aspect-ratio:1.414/1}
+.teaser .crop::after{content:"";position:absolute;inset:25% 0 0 0;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  -webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%);
+  background:linear-gradient(transparent 20%,var(--card) 95%)}
+.pdfcta{margin-top:-14px;background:var(--card);border:1px solid var(--border);border-top:0;border-radius:0 0 14px 14px;padding:0 16px 16px;display:grid;gap:10px;text-align:center}
+.pdfcta p{margin:0;font-size:14px;color:var(--mfg)}
+.pdfcta .btn{width:100%}
 .files{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .files a{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);text-decoration:none;font-size:14px;overflow-wrap:anywhere}
 .dactions{display:grid;gap:8px;margin-top:16px}
@@ -228,6 +235,7 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
 {
 // 데이터는 notice_crawler.py가 만드는 notices.js(window.NOTICES)에서 읽는다.
 const RAW = window.NOTICES || [];
+const LONG_PDF = 3; // 이 쪽수 이상이면 앞부분만 미리 보여준다(크롤러는 PDF마다 앞 2쪽만 그림으로 만든다)
 const IMG_EXT = /\.(png|jpe?g|gif|webp)$/i;
 const N = RAW.map(r => ({
   id: r.id, url: r.url, cat: r.category || "기타", title: r.short_title || r.title, full: r.title,
@@ -342,17 +350,28 @@ const showDetail = n => {
     if (!g) pdfGroups.push(g = { file: pg.file, total: pg.pages, pages: [] });
     g.pages.push(pg);
   }
-  const pdfHtml = pdfGroups.map(g => `
+  // 3쪽 이상인 긴 PDF는 1쪽만 전부 보여주고, 2쪽은 위쪽 절반만 보이다가 흐려지게 한 뒤 내려받기로 안내한다.
+  const pdfHtml = pdfGroups.map(g => {
+    const long = g.total >= LONG_PDF;
+    const file = n.files.find(f => f.name === g.file);
+    const dl = file ? esc(file.url) : esc(n.url);
+    const fig = (pg, teaser) => `
+        <figure class="poster${teaser ? " teaser" : ""}">
+          <a href="${teaser ? dl : esc(pg.src)}" ${teaser ? "" : 'target="_blank" rel="noopener"'} ${teaser ? 'aria-label="전체 내용은 첨부파일 내려받기"' : ""}><div class="crop"><img src="${esc(pg.src)}" alt="${esc(g.file)} ${pg.page}쪽${teaser ? " 앞부분" : ""}" loading="lazy" decoding="async"></div></a>
+          <div class="fmsg">미리보기를 불러오지 못했어요. 첨부파일을 내려받아 보세요.</div>
+          ${teaser ? "" : `<figcaption><span>${pg.page} / ${g.total}쪽</span><span>눌러서 크게 보기</span></figcaption>`}
+        </figure>`;
+    const shown = long ? g.pages.slice(0, 2) : g.pages;
+    return `
     <div class="pdfgroup">
       <h3>${ic("i-file")}<span>${esc(g.file)}</span></h3>
-      <div class="posters">${g.pages.map(pg => `
-        <figure class="poster">
-          <a href="${esc(pg.src)}" target="_blank" rel="noopener"><img src="${esc(pg.src)}" alt="${esc(g.file)} ${pg.page}쪽" loading="lazy" decoding="async"></a>
-          <div class="fmsg">미리보기를 불러오지 못했어요. 아래 첨부파일에서 내려받아 보세요.</div>
-          <figcaption><span>${pg.page} / ${g.total}쪽</span><span>눌러서 크게 보기</span></figcaption>
-        </figure>`).join("")}</div>
-      ${g.total > g.pages.length ? `<p class="pdfmore">앞 ${g.pages.length}쪽만 보여요. 나머지 ${g.total - g.pages.length}쪽은 아래 첨부파일을 내려받아 확인하세요.</p>` : ""}
-    </div>`).join("");
+      <div class="posters">${shown.map((pg, i) => fig(pg, long && i === 1)).join("")}</div>
+      ${long ? `<div class="pdfcta">
+        <p>총 ${g.total}쪽짜리 자료예요. 자세한 내용은 첨부파일을 내려받아 확인하세요.</p>
+        <a class="btn pri" href="${dl}">${ic("i-file")}첨부파일 받기 (${g.total}쪽)</a>
+      </div>` : ""}
+    </div>`;
+  }).join("");
   detailEl.innerHTML = `
   <div class="dbar"><div class="wrap dwrap"><a class="back" href="#" id="back">${ic("i-back")}목록으로</a></div></div>
   <div class="wrap dwrap">
