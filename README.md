@@ -33,6 +33,14 @@ python notice_crawler.py --refresh      # 이미 처리한 글도 다시 분석
 - 요청 사이에 1.5초 간격을 둡니다.
 - 로그인이 필요한 포털은 수집하지 않습니다.
 
+## 저장소 구성
+
+- `notice_crawler.py`, `requirements.txt`: 수집과 AI 추출
+- `web/index.html`: 혜택 카드 페이지 (2026-12-02 수집 데이터 내장)
+- `CLAUDE.md`: Claude Code 작업 규칙과 다음 할 일
+- `docs/conversation-summary.md`: 기획 대화 요약 (robots.txt 조사, 공지 분석, 디자인, 학교 문의)
+- `docs/email-draft.md`: 학교 문의 메일 초안
+
 ## 다음 단계
 
 - [ ] `notices.json`을 카드 형태로 보여주는 화면 (마감 임박순, 카테고리 필터)
