@@ -1,0 +1,82 @@
+# 매일 학부공지를 확인해 notices.json / web/notices.js를 갱신하고,
+# 새로 생긴 신청 가능 혜택이 있으면 GitHub 이슈로 알린다(이슈가 열리면 GitHub 앱·메일로 알림이 온다).
+# 필요한 설정: Settings > Secrets and variables > Actions > Secrets 에 ANTHROPIC_API_KEY
+name: 공지 수집
+
+on:
+  schedule:
+    - cron: "17 23 * * *"   # 매일 한국 시간 오전 8시 17분
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: API 키 확인
+        id: key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::ANTHROPIC_API_KEY 시크릿이 없어 수집을 건너뜁니다."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 의존성 설치
+        if: steps.key.outputs.ok == 'true'
+        run: pip install -r requirements.txt
+
+      - name: 수집과 정리
+        if: steps.key.outputs.ok == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python notice_crawler.py --pages 1 --new-report new_items.md
+
+      - name: 변경 사항 커밋
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          git add notices.json web/notices.js
+          if git diff --cached --quiet; then
+            echo "바뀐 내용이 없습니다."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "공지 데이터 갱신 ($(TZ=Asia/Seoul date +%F))"
+            git push
+          fi
+
+      - name: 새 혜택 알림(이슈)
+        if: steps.key.outputs.ok == 'true' && hashFiles('new_items.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "컴퓨터공학부 학부공지에 새 혜택이 올라왔어요."
+            echo
+            cat new_items.md
+            echo
+            echo "AI가 정리한 내용이라 틀릴 수 있어요. 신청 전에 공지 원문을 꼭 확인하세요."
+          } > body.md
+          gh api "repos/${{ github.repository }}/issues" \
+            -f title="새 혜택 알림 $(TZ=Asia/Seoul date +%F)" \
+            -F body=@body.md \
+            -f "assignees[]=${{ github.repository_owner }}"

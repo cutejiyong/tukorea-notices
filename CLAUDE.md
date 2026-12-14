@@ -6,8 +6,11 @@
 
 ## 구조
 
-- `notice_crawler.py`: 컴퓨터공학부 학부공지(201번 게시판)를 수집하고, 본문·포스터 이미지·첨부(PDF/HWP)를 Claude API로 읽어 `notices.json`에 구조화해 저장한다. 실제 학교 사이트에 대해 아직 한 번도 실행하지 않았다. CSS 선택자(`.artclView` 등)는 추정값이라 첫 실행 때 확인이 필요하다.
-- `web/index.html`: 혜택 카드 페이지. 단일 HTML 파일이고 데이터는 파일 안의 `N` 배열에 들어 있다(2026-12-02 수동 수집). 상태와 D-day는 열 때마다 오늘 날짜로 다시 계산된다. 다음 단계에서 `notices.json`을 읽도록 바꿀 예정이다.
+- `notice_crawler.py`: 컴퓨터공학부 학부공지(201번 게시판)를 수집하고, 본문·포스터 이미지·첨부(PDF/HWP)를 Claude API로 읽어 `notices.json`에 구조화해 저장한다. 선택자는 2026-12-14 실제 사이트로 확인했다(제목 `.view-title`, 본문 `.view-con`, 첨부 `.view-file`, 등록일 `.view-util dl.write dd`). 요청마다 robots.txt 규칙을 검사해 허용 범위 밖 주소는 자동으로 건너뛴다. `--dry-run`은 API 키 없이 수집·다운로드까지만 점검한다. Claude 추출 단계는 API 키가 없어 아직 실행하지 않았다.
+- `notices.json` / `web/notices.js`: 정리 결과. 크롤러가 둘 다 쓴다(`notices.js`는 `window.NOTICES = [...]` 형태라 `file://`로 열어도 읽힌다). 2026-12-14 1페이지 12건은 API 키가 없어 Claude Code 세션이 직접 읽고 같은 스키마로 만들었다(`extracted_by`에 표시).
+- `web/index.html`: 혜택 카드 페이지. `notices.js`를 읽고, 상태와 D-day는 열 때마다 오늘 날짜로 다시 계산한다. 상태 규칙은 크롤러의 `compute_status`와 같아야 한다.
+- `.github/workflows/crawl.yml`: 매일 08:17(KST) 수집, 데이터 커밋, 새 혜택이 있으면 이슈로 알림. `pages.yml`: Pages가 켜져 있으면 `web/` 배포.
+- `--paste`: 포털 공지를 사용자가 직접 붙여넣어 정리한다(수집이 아니라 직접 입력이다).
 - `docs/`: 대화 요약, 학교 문의 메일 초안, 연락처.
 
 ## 반드시 지킬 것
@@ -32,8 +35,6 @@ Claude Code 클라우드 세션에서 실행하려면 환경 설정에서 두 �
 
 ## 다음 할 일
 
-1. `notice_crawler.py`를 실제로 실행해 선택자를 고치고 `notices.json`을 만든다.
-2. `web/index.html`이 내장 배열 대신 `notices.json`을 읽게 바꾼다.
-3. 크롤러를 정기 실행하고 새 혜택이 생기면 알림을 보낸다.
-4. 포털 공지를 붙여넣으면 AI가 정리해 주는 입력 기능을 만든다.
-5. 학교(정보처 AI정보전략센터, 학생처 학생지원팀)의 답변에 따라 수집 범위를 넓힌다.
+1~4번은 2026-12-14에 끝냈다(자세한 내용은 대화 요약 8~9절). 남은 것:
+- 저장소 Secrets에 `ANTHROPIC_API_KEY`를 넣고 Actions에서 "공지 수집"을 한 번 돌려 Claude 추출 품질을 확인한다. 수동 추출 항목을 다시 만들려면 `--refresh`.
+- 수집 범위는 컴퓨터공학부 학부공지(201)만 유지한다. 공모전 수상이나 학교 답변 이후에 넓히는 걸 다시 검토한다(사용자 결정).
