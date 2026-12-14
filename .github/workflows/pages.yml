@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths: ["web/**"]
   workflow_run:
-    workflows: ["공지 수집"]   # 봇이 올린 데이터 커밋은 push 이벤트를 만들지 않아서 수집이 끝난 뒤에 배포한다
+    workflows: ["공지 수집", "AI 정리 반영"]   # 봇이 올린 데이터 커밋은 push 이벤트를 만들지 않아서 수집이 끝난 뒤에 배포한다
     types: [completed]
   workflow_dispatch:
 

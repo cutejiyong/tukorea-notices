@@ -1,5 +1,5 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-14T11:53";
+window.NOTICES_UPDATED = "2026-12-14T12:12";
 window.NOTICES = [
   {
     "id": "155305",
@@ -31,7 +31,8 @@ window.NOTICES = [
     ],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "마감"
+    "status": "마감",
+    "ai_done": true
   },
   {
     "id": "155300",
@@ -64,7 +65,8 @@ window.NOTICES = [
     ],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "마감임박"
+    "status": "마감임박",
+    "ai_done": true
   },
   {
     "id": "154925",
@@ -90,7 +92,8 @@ window.NOTICES = [
     "missing_info": [],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "안내"
+    "status": "안내",
+    "ai_done": true
   },
   {
     "id": "154806",
@@ -126,7 +129,8 @@ window.NOTICES = [
     "missing_info": [],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "마감"
+    "status": "마감",
+    "ai_done": true
   },
   {
     "id": "154786",
@@ -161,7 +165,8 @@ window.NOTICES = [
     ],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "마감"
+    "status": "마감",
+    "ai_done": true
   },
   {
     "id": "154669",
@@ -192,7 +197,8 @@ window.NOTICES = [
     "missing_info": [],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "마감"
+    "status": "마감",
+    "ai_done": true
   },
   {
     "id": "154534",
@@ -227,7 +233,8 @@ window.NOTICES = [
     "missing_info": [],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "상시"
+    "status": "상시",
+    "ai_done": true
   },
   {
     "id": "154457",
@@ -260,7 +267,8 @@ window.NOTICES = [
     ],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "마감"
+    "status": "마감",
+    "ai_done": true
   },
   {
     "id": "154455",
@@ -293,7 +301,8 @@ window.NOTICES = [
     ],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "마감"
+    "status": "마감",
+    "ai_done": true
   },
   {
     "id": "154386",
@@ -328,7 +337,8 @@ window.NOTICES = [
     ],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "상시"
+    "status": "상시",
+    "ai_done": true
   },
   {
     "id": "147703",
@@ -367,7 +377,8 @@ window.NOTICES = [
     ],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "마감"
+    "status": "마감",
+    "ai_done": true
   },
   {
     "id": "146362",
@@ -393,6 +404,7 @@ window.NOTICES = [
     "missing_info": [],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "안내"
+    "status": "안내",
+    "ai_done": true
   }
 ];

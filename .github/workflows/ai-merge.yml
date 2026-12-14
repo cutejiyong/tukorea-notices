@@ -1,0 +1,51 @@
+# Claude Code 정기 세션(docs/ai-daily.md)이 claude/* 브랜치에 올린 정리 결과를 main의 notices.json에 합친다.
+# 결과 파일만 받아 main 위에서 다시 반영하므로, 세션 브랜치가 오래됐어도 다른 데이터를 덮어쓰지 않는다.
+name: AI 정리 반영
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["ai-results/latest.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crawl          # 공지 수집과 동시에 main에 쓰지 않도록 같은 그룹
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 의존성 설치
+        run: pip install -r requirements.txt
+
+      - name: 결과 반영
+        run: |
+          git fetch origin "${{ github.sha }}"
+          git show "${{ github.sha }}:ai-results/latest.json" > "$RUNNER_TEMP/results.json"
+          python notice_crawler.py --import-ai "$RUNNER_TEMP/results.json" --extracted-by "Claude Code 정기 세션"
+          git add notices.json web/notices.js
+          if git diff --cached --quiet; then
+            echo "바뀐 내용이 없습니다."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "AI 정리 반영 ($(TZ=Asia/Seoul date +%F))"
+            git push origin main
+          fi
+
+      - name: 세션 브랜치 정리
+        run: git push origin --delete "${{ github.ref_name }}" || true
