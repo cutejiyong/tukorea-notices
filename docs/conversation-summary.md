@@ -80,3 +80,12 @@ Claude 채팅에서 나눈 기획 대화를 Claude Code에서 이어가기 위�
 ## 7. 보류한 것
 
 - Claude API 키 발급과 클라우드 환경 설정은 번거로워서 일단 미뤘다. 방법은 `CLAUDE.md`의 "실행" 항목에 있다.
+
+## 8. 크롤러 첫 실행 (2026-12-14, Claude Code)
+
+- `--dry-run`(Claude 호출 없이 수집만)으로 학부공지 1페이지 12건을 실제로 수집했다. 목록, 본문, 본문 이미지, 첨부 PDF/HWP 다운로드가 모두 동작한다.
+- 확인한 선택자: 제목 `.view-title`, 본문 `.view-con`, 첨부 `.view-file a[href*=download.do]`, 등록일 `.view-util dl.write dd`(`dl.modify`는 수정일). 2페이지 이후에도 고정 공지 2건이 반복돼 중복 제거로 처리한다.
+- 요청마다 robots.txt 규칙(가장 긴 일치, 동률이면 Allow)을 검사하게 했다. AICE 글의 첨부는 `/bbs/sw/...`(소프트웨어 쪽 게시판)에 있어서 robots 금지로 받지 않고 `missing_info`에 기록한다.
+- `pyhwp`가 Python 3.13에서 설치되지 않아 `olefile`로 HWP 본문을 직접 읽는 추출기로 바꿨다. 특성화장학금 신청서 HWP에서 제출 기간과 증빙 목록이 잘 나온다.
+- 작은 이미지 필터를 파일 크기(15KB)에서 픽셀 크기(가로·세로 150px 미만)로 바꿨다. 설명회 공지의 신청용 QR 코드(14KB)가 버려지고 있었다. 5MB를 넘는 포스터는 JPEG로 다시 압축해 보낸다.
+- 남은 일: API 키 설정 후 Claude 추출 실행.

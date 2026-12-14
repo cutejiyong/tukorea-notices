@@ -6,7 +6,7 @@
 
 ## 구조
 
-- `notice_crawler.py`: 컴퓨터공학부 학부공지(201번 게시판)를 수집하고, 본문·포스터 이미지·첨부(PDF/HWP)를 Claude API로 읽어 `notices.json`에 구조화해 저장한다. 실제 학교 사이트에 대해 아직 한 번도 실행하지 않았다. CSS 선택자(`.artclView` 등)는 추정값이라 첫 실행 때 확인이 필요하다.
+- `notice_crawler.py`: 컴퓨터공학부 학부공지(201번 게시판)를 수집하고, 본문·포스터 이미지·첨부(PDF/HWP)를 Claude API로 읽어 `notices.json`에 구조화해 저장한다. 선택자는 2026-12-14 실제 사이트로 확인했다(제목 `.view-title`, 본문 `.view-con`, 첨부 `.view-file`, 등록일 `.view-util dl.write dd`). 요청마다 robots.txt 규칙을 검사해 허용 범위 밖 주소는 자동으로 건너뛴다. `--dry-run`은 API 키 없이 수집·다운로드까지만 점검한다. Claude 추출 단계는 API 키가 없어 아직 실행하지 않았다.
 - `web/index.html`: 혜택 카드 페이지. 단일 HTML 파일이고 데이터는 파일 안의 `N` 배열에 들어 있다(2026-12-02 수동 수집). 상태와 D-day는 열 때마다 오늘 날짜로 다시 계산된다. 다음 단계에서 `notices.json`을 읽도록 바꿀 예정이다.
 - `docs/`: 대화 요약, 학교 문의 메일 초안, 연락처.
 
@@ -32,7 +32,7 @@ Claude Code 클라우드 세션에서 실행하려면 환경 설정에서 두 �
 
 ## 다음 할 일
 
-1. `notice_crawler.py`를 실제로 실행해 선택자를 고치고 `notices.json`을 만든다.
+1. ~~선택자 확인~~(완료, `--dry-run`으로 1페이지 12건 수집 확인). 남은 일: API 키를 설정하고 `--limit 3`으로 Claude 추출을 돌려 `notices.json`을 만든다.
 2. `web/index.html`이 내장 배열 대신 `notices.json`을 읽게 바꾼다.
 3. 크롤러를 정기 실행하고 새 혜택이 생기면 알림을 보낸다.
 4. 포털 공지를 붙여넣으면 AI가 정리해 주는 입력 기능을 만든다.

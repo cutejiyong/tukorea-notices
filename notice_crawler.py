@@ -15,24 +15,26 @@
     python notice_crawler.py --limit 3       # 테스트용: 3개만 처리
     python notice_crawler.py --refresh       # 이미 처리한 글도 다시 분석
 
-HWP 첨부를 읽으려면(선택): pip install pyhwp  (hwp5txt 명령이 생깁니다)
+API 키 없이 수집만 점검:  python notice_crawler.py --dry-run --limit 3
 """
 
 import argparse
 import base64
+import io
 import json
 import os
 import re
-import subprocess
+import struct
 import sys
-import tempfile
 import time
 import zipfile
 from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import anthropic
+import olefile
+from PIL import Image
 import requests
 from bs4 import BeautifulSoup
 
@@ -50,7 +52,7 @@ REQUEST_DELAY = 1.5  # 초. 학교 서버에 부담 주지 않도록 요청 사�
 
 MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
 MAX_IMAGES = 6                      # 글 하나당 Claude에 보낼 최대 이미지 수
-MIN_IMAGE_BYTES = 15 * 1024         # 이보다 작은 이미지는 로고/아이콘으로 보고 건너뜀
+MIN_IMAGE_SIDE = 150                # 가로·세로 모두 이보다 작으면 로고/아이콘으로 보고 건너뜀
 MAX_IMAGE_BYTES = 5 * 1024 * 1024   # Claude API 이미지 1장 제한
 MAX_PDF_BYTES = 30 * 1024 * 1024
 MAX_BODY_CHARS = 15000
@@ -62,8 +64,57 @@ session = requests.Session()
 session.headers.update(HEADERS)
 
 
+# ---------------------------------------------------------------- robots.txt
+_robots_cache: dict[str, list[tuple[bool, str, re.Pattern]]] = {}
+
+
+def _robots_rules(host_url: str) -> list[tuple[bool, str, re.Pattern]]:
+    """User-agent: * 그룹의 Allow/Disallow 규칙을 (허용여부, 원문, 정규식)으로 읽는다."""
+    if host_url in _robots_cache:
+        return _robots_cache[host_url]
+    rules: list[tuple[bool, str, re.Pattern]] = []
+    try:
+        time.sleep(REQUEST_DELAY)
+        r = session.get(host_url + "/robots.txt", timeout=30)
+        if r.status_code >= 500:
+            rules = [(False, "/", re.compile(""))]  # 서버 오류면 전체 금지로 본다
+        elif r.ok:
+            active = False
+            for line in r.text.splitlines():
+                line = line.split("#", 1)[0].strip()
+                if ":" not in line:
+                    continue
+                key, val = (x.strip() for x in line.split(":", 1))
+                key = key.lower()
+                if key == "user-agent":
+                    active = val == "*"
+                elif active and key in ("allow", "disallow") and val:
+                    pat = re.escape(val).replace(r"\*", ".*")
+                    if pat.endswith(r"\$"):
+                        pat = pat[:-2] + "$"
+                    rules.append((key == "allow", val, re.compile(pat)))
+    except requests.RequestException:
+        rules = [(False, "/", re.compile(""))]
+    _robots_cache[host_url] = rules
+    return rules
+
+
+def robots_allowed(url: str) -> bool:
+    """가장 길게 일치하는 규칙을 따른다(같으면 Allow 우선). 규칙이 없으면 허용."""
+    u = urlparse(url)
+    path = u.path + (f"?{u.query}" if u.query else "")
+    best = None
+    for allow, raw, pat in _robots_rules(f"{u.scheme}://{u.netloc}"):
+        if pat.match(path) and (best is None or len(raw) > len(best[1])
+                                or (len(raw) == len(best[1]) and allow)):
+            best = (allow, raw)
+    return best is None or best[0]
+
+
 # ---------------------------------------------------------------- 수집
 def http_get(url: str) -> requests.Response:
+    if not robots_allowed(url):
+        raise requests.RequestException(f"robots.txt에서 허용하지 않는 주소라 건너뜀: {url}")
     time.sleep(REQUEST_DELAY)
     r = session.get(url, timeout=30)
     r.raise_for_status()
@@ -106,7 +157,7 @@ def parse_article(article_id: str) -> dict:
     r.encoding = r.encoding or "utf-8"
     soup = BeautifulSoup(r.text, "html.parser")
 
-    title_node = first(soup, [".artclViewTitle", ".view-title", "h2.title", "meta[property='og:title']"])
+    title_node = first(soup, [".view-title", ".artclViewTitle", "h2.title"])
     if title_node is None:
         title = soup.title.get_text(strip=True) if soup.title else ""
     elif title_node.name == "meta":
@@ -114,11 +165,18 @@ def parse_article(article_id: str) -> dict:
     else:
         title = title_node.get_text(" ", strip=True)
 
+    posted = None
+    date_node = soup.select_one(".view-util dl.write dd")  # 등록일 (수정일은 dl.modify)
+    if date_node:
+        m = re.search(r"(\d{4})[.\-](\d{1,2})[.\-](\d{1,2})", date_node.get_text())
+        if m:
+            posted = "{}-{:02d}-{:02d}".format(*map(int, m.groups()))
     page_text = soup.get_text("\n", strip=True)
-    m = re.search(r"(?:작성일|등록일)\s*[:：]?\s*(\d{4}[.\-]\d{1,2}[.\-]\d{1,2})", page_text)
-    posted = m.group(1).replace(".", "-") if m else None
+    m = None if posted else re.search(r"(?:작성일|등록일)\s*[:：]?\s*(\d{4}[.\-]\d{1,2}[.\-]\d{1,2})", page_text)
+    if m:
+        posted = m.group(1).replace(".", "-")
 
-    content = first(soup, [".artclView", ".artclContents", ".view-con", ".bbs_view", "#contents", "article"]) or soup.body
+    content = first(soup, [".view-con", ".artclView", ".artclContents", ".bbs_view"]) or soup.body
     body_text = content.get_text("\n", strip=True)[:MAX_BODY_CHARS]
 
     images = []
@@ -132,7 +190,8 @@ def parse_article(article_id: str) -> dict:
 
     attachments = []
     seen = set()
-    for a in soup.find_all("a", href=re.compile(r"download\.do")):
+    file_area = soup.select_one(".view-file") or soup
+    for a in file_area.find_all("a", href=re.compile(r"download\.do")):
         href = urljoin(url, a["href"])
         if href in seen:
             continue
@@ -145,12 +204,30 @@ def parse_article(article_id: str) -> dict:
 
 
 # ---------------------------------------------------------------- 파일 처리
-def download(url: str) -> bytes | None:
+def download(url: str, notes: list[str] | None = None, label: str = "") -> bytes | None:
     try:
         return http_get(url).content
     except requests.RequestException as e:
         print(f"    ! 다운로드 실패: {url} ({e})")
+        if notes is not None:
+            reason = "수집 허용 범위(robots.txt) 밖" if "robots.txt" in str(e) else "다운로드 실패"
+            notes.append(f"{reason}이라 읽지 못함: {label or url}")
         return None
+
+
+def shrink_image(data: bytes) -> bytes | None:
+    """5MB를 넘는 이미지를 JPEG로 다시 압축하고, 그래도 크면 조금씩 줄인다."""
+    try:
+        img = Image.open(io.BytesIO(data)).convert("RGB")
+        for _ in range(6):
+            buf = io.BytesIO()
+            img.save(buf, "JPEG", quality=85)
+            if buf.tell() <= MAX_IMAGE_BYTES:
+                return buf.getvalue()
+            img = img.resize((int(img.width * 0.8), int(img.height * 0.8)))
+    except Exception:
+        pass
+    return None
 
 
 def image_media_type(data: bytes) -> str | None:
@@ -165,32 +242,66 @@ def image_media_type(data: bytes) -> str | None:
     return None
 
 
-_hwp5txt_missing_warned = False
-
-
 def hwp_to_text(data: bytes) -> str | None:
-    global _hwp5txt_missing_warned
-    with tempfile.NamedTemporaryFile(suffix=".hwp", delete=False) as f:
-        f.write(data)
-        path = f.name
+    """HWP 5.0 문서의 본문 문단 텍스트를 뽑는다(olefile 사용, 배포용 암호화 문서는 불가)."""
+    import zlib
     try:
-        out = subprocess.run(["hwp5txt", path], capture_output=True, timeout=60)
-        return out.stdout.decode("utf-8", errors="ignore").strip() or None
-    except FileNotFoundError:
-        if not _hwp5txt_missing_warned:
-            print("    ! hwp5txt가 없어 HWP 첨부는 건너뜁니다. (pip install pyhwp)")
-            _hwp5txt_missing_warned = True
+        ole = olefile.OleFileIO(io.BytesIO(data))
+    except Exception as e:
+        print(f"    ! HWP 열기 실패: {e}")
         return None
+    try:
+        header = ole.openstream("FileHeader").read()
+        compressed = bool(header[36] & 1)
+        sections = sorted((e for e in ole.listdir() if e[0] == "BodyText"),
+                          key=lambda e: int(re.sub(r"\D", "", e[1]) or 0))
+        paras: list[str] = []
+        for entry in sections:
+            raw = ole.openstream(entry).read()
+            if compressed:
+                raw = zlib.decompress(raw, -15)
+            pos = 0
+            while pos + 4 <= len(raw):
+                hdr = struct.unpack_from("<I", raw, pos)[0]
+                pos += 4
+                tag, size = hdr & 0x3FF, (hdr >> 20) & 0xFFF
+                if size == 0xFFF:
+                    size = struct.unpack_from("<I", raw, pos)[0]
+                    pos += 4
+                if tag == 67:  # HWPTAG_PARA_TEXT
+                    paras.append(_hwp_para_text(raw[pos:pos + size]))
+                pos += size
+        text = "\n".join(p for p in paras if p.strip())
+        return re.sub(r"[ \t]+", " ", text).strip() or None
     except Exception as e:
         print(f"    ! HWP 변환 실패: {e}")
         return None
     finally:
-        os.unlink(path)
+        ole.close()
+
+
+def _hwp_para_text(buf: bytes) -> str:
+    out, i, n = [], 0, len(buf) // 2
+    while i < n:
+        c = struct.unpack_from("<H", buf, i * 2)[0]
+        if c >= 32:
+            out.append(chr(c))
+            i += 1
+        elif c in (10, 13):
+            out.append("\n")
+            i += 1
+        elif c == 9:
+            out.append("\t")
+            i += 8
+        elif c in (0, 24, 25, 26, 27, 28, 29, 30, 31):
+            i += 1
+        else:  # 확장/인라인 컨트롤(표, 그림 등)은 8글자 크기
+            i += 8
+    return "".join(out)
 
 
 def hwpx_to_text(data: bytes) -> str | None:
     try:
-        import io
         texts = []
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             for n in sorted(z.namelist()):
@@ -217,18 +328,24 @@ def build_content_blocks(article: dict) -> tuple[list[dict], list[str]]:
         mt = image_media_type(data)
         if not mt:
             return
-        if len(data) < MIN_IMAGE_BYTES:
-            return  # 로고·아이콘
+        try:
+            w, h = Image.open(io.BytesIO(data)).size
+            if w < MIN_IMAGE_SIDE and h < MIN_IMAGE_SIDE:
+                return  # 로고·아이콘 (QR 코드처럼 작은 파일이어도 충분히 크면 남긴다)
+        except Exception:
+            pass
         if len(data) > MAX_IMAGE_BYTES:
-            notes.append(f"이미지가 5MB를 넘어 제외: {label}")
-            return
+            data, mt = shrink_image(data), "image/jpeg"
+            if data is None:
+                notes.append(f"이미지가 5MB를 넘고 줄이지 못해 제외: {label}")
+                return
         blocks.append({"type": "image", "source": {
             "type": "base64", "media_type": mt, "data": base64.b64encode(data).decode()}})
         image_count += 1
 
     # 본문 이미지(포스터)
     for img_url in article["images"]:
-        data = download(img_url)
+        data = download(img_url, notes, "본문 이미지")
         if data:
             add_image(data, img_url)
 
@@ -239,7 +356,7 @@ def build_content_blocks(article: dict) -> tuple[list[dict], list[str]]:
         if ext not in {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".hwp", ".hwpx"}:
             notes.append(f"지원하지 않는 첨부 형식이라 제외: {name}")
             continue
-        data = download(att["url"])
+        data = download(att["url"], notes, name)
         if not data:
             continue
         if ext == ".pdf":
@@ -385,12 +502,16 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="새로 처리할 최대 글 수 (테스트용)")
     ap.add_argument("--out", default="notices.json", help="결과 파일 경로")
     ap.add_argument("--refresh", action="store_true", help="이미 처리한 글도 다시 분석")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="Claude를 부르지 않고 수집·다운로드만 점검 (API 키 불필요, 결과 파일 안 씀)")
     args = ap.parse_args()
 
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("ANTHROPIC_API_KEY 환경변수를 먼저 설정하세요.")
-
-    client = anthropic.Anthropic()
+    if args.dry_run:
+        client = None
+    elif not os.environ.get("ANTHROPIC_API_KEY"):
+        sys.exit("ANTHROPIC_API_KEY 환경변수를 먼저 설정하세요. (수집만 점검하려면 --dry-run)")
+    else:
+        client = anthropic.Anthropic()
     out_path = Path(args.out)
     items = load(out_path)
 
@@ -410,6 +531,15 @@ def main():
             print(f"    본문 {len(article['body_text'])}자, 이미지 {len(article['images'])}개, "
                   f"첨부 {len(article['attachments'])}개")
             blocks, notes = build_content_blocks(article)
+            if args.dry_run:
+                kinds = [b["type"] for b in blocks]
+                print(f"    작성일 {article['posted']}, Claude에 보낼 블록: 이미지 {kinds.count('image')}개, "
+                      f"PDF {kinds.count('document')}개, 텍스트 {len(blocks[-1]['text'])}자")
+                for a in article["attachments"]:
+                    print(f"      첨부: {a['name']}")
+                for note in notes:
+                    print(f"      메모: {note}")
+                continue
             extracted = extract_with_claude(client, blocks)
             if notes:
                 extracted.setdefault("missing_info", []).extend(notes)
@@ -425,6 +555,10 @@ def main():
             save(out_path, items)  # 한 건마다 저장(중간에 멈춰도 결과 보존)
         except Exception as e:
             print(f"    ! 실패: {e}")
+
+    if args.dry_run:
+        print("\n--dry-run: Claude 호출과 파일 저장을 건너뛰었습니다.")
+        return
 
     today = date.today()
     for item in items.values():
