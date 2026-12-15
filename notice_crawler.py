@@ -673,6 +673,19 @@ def write_new_report(path: Path, new_ids: list[str], items: dict[str, dict]):
     print(f"새 혜택 {len(useful)}건을 {path}에 적었습니다.")
 
 
+PUBLISHED = Path(__file__).parent / "published.json"   # 아침 알림에 이미 실린 글 번호
+
+
+def write_publish_report(path: Path, items: dict[str, dict]) -> int:
+    """아침 갱신용: 지난 알림 이후 새로 들어온 글 중 지금 신청할 수 있는 것을 마크다운으로 쓰고,
+    published.json에 현재 글 번호를 모두 기록한다(같은 글을 두 번 알리지 않게)."""
+    seen = set(json.loads(PUBLISHED.read_text(encoding="utf-8"))) if PUBLISHED.exists() else set()
+    new_ids = [i for i in items if i not in seen]
+    write_new_report(path, new_ids, items)
+    PUBLISHED.write_text(json.dumps(sorted(items), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    return len(new_ids)
+
+
 # ---------------------------------------------------------------- AI 없이 정리(무료) / Claude Code 세션 정리
 # 비용을 들이지 않는 운영 방식:
 #   1) GitHub Actions가 --no-ai로 새 공지의 제목·날짜·링크만 규칙으로 정리하고 알린다(ai_done=False).
@@ -867,11 +880,13 @@ def main():
                     help="Claude Code 세션이 쓴 정리 결과(JSON 목록)를 검증해 notices.json에 합치기")
     ap.add_argument("--check", action="store_true", help="--import-ai와 함께: 검사만 하고 반영하지 않기")
     ap.add_argument("--extracted-by", default="Claude Code 정기 세션", help="--import-ai와 함께: 기록할 정리 주체")
+    ap.add_argument("--publish-report", metavar="파일",
+                    help="아침 갱신 알림: 지난 알림 이후 새로 들어온 신청 가능 혜택을 마크다운으로 저장하고 published.json 갱신")
     ap.add_argument("--new-report", metavar="파일",
                     help="이번 실행에서 새로 생긴 신청 가능 혜택을 마크다운으로 저장 (알림용)")
     args = ap.parse_args()
 
-    if args.dry_run or args.no_ai or args.export_pending or args.import_ai:
+    if args.dry_run or args.no_ai or args.export_pending or args.import_ai or args.publish_report:
         client = None
     elif not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("ANTHROPIC_API_KEY 환경변수를 먼저 설정하세요. (수집만 점검하려면 --dry-run)")
@@ -881,6 +896,13 @@ def main():
     items = load(out_path)
     new_ids: list[str] = []
 
+    if args.publish_report:
+        today = date.today()
+        for item in items.values():
+            item["status"] = compute_status(item, today)
+        n = write_publish_report(Path(args.publish_report), items)
+        print(f"지난 알림 이후 새 글 {n}개를 확인했습니다.")
+        return
     if args.export_pending:
         n = export_pending(items, Path(args.export_pending))
         print(f"\nAI 정리가 필요한 글 {n}개의 자료를 {args.export_pending}에 받았습니다.")
