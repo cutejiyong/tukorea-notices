@@ -82,6 +82,12 @@ main{padding:28px 0 40px}
 .p-info{background:var(--muted);color:var(--mfg)}
 .card h3{font-size:18px;line-height:1.4;font-weight:700}
 .card p{margin:0;font-size:15px;color:var(--mfg)}
+.benefit{background:var(--primary);color:#fff;border-radius:16px;padding:18px 18px 20px;gap:12px}
+.benefit h2{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#DCEAFB}
+.benefit h2 svg{color:var(--sky)}
+.benefit ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.benefit li{display:flex;gap:10px;align-items:flex-start;font-size:17px;font-weight:600;line-height:1.5}
+.benefit li svg{flex:none;width:20px;height:20px;margin-top:3px;color:#1D3B6E;background:var(--sky);border-radius:50%;padding:3px;stroke-width:3}
 .gets{list-style:none;margin:0;padding:12px 14px;background:var(--muted);border-radius:12px;display:grid;gap:6px;font-size:15px}
 .gets li{display:flex;gap:8px;align-items:flex-start}
 .gets svg{color:var(--ok);margin-top:3px}
@@ -171,6 +177,7 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M12 18v-6M9 15l3 3 3-3"/></symbol>
+ <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
  <symbol id="c-기타" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
  <symbol id="c-장학금" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
@@ -226,7 +233,6 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
 
 <footer>
   <div class="wrap">
-    컴퓨터공학부 학생이 만든 비공식 사이트예요. 학교에서 운영하지 않아요.<br>
     출처: 한국공학대학교 컴퓨터공학부 학부공지. <span id="src"></span> 상태와 D-day는 페이지를 여는 날짜 기준으로 계산돼요.
     본문·포스터·첨부를 AI로 정리한 내용이라 틀릴 수 있어요. 확인하지 못한 정보는 노란 경고로 표시했어요. 신청 전에는 반드시 공지 원문을 확인하세요.
   </div>
@@ -372,6 +378,7 @@ const showDetail = n => {
       ${n.full && n.full !== n.title ? `<p class="full">공지 제목: ${esc(n.full)}</p>` : ""}
       ${dd ? `<div class="dd-big" style="color:${n.st === "soon" ? "var(--urgent)" : "var(--mfg)"}">${dd}</div>` : ""}
     </div>
+    ${n.ben ? `<section class="dsec benefit" aria-labelledby="ben-t"><h2 id="ben-t">${ic("i-gift")}받을 수 있는 것</h2><ul>${n.ben.map(b => `<li>${ic("i-check")}<span>${esc(b)}</span></li>`).join("")}</ul></section>` : ""}
     <section class="dsec" aria-label="요약">
       <div class="box">
         ${n.sum ? `<p class="dsum">${esc(n.sum)}</p>` : ""}
@@ -381,7 +388,6 @@ const showDetail = n => {
       </div>
       ${n.warn ? `<div class="warn">${ic("i-alert")}<span>${esc(n.warn)}</span></div>` : ""}
     </section>
-    ${n.ben ? `<section class="dsec"><h2>받을 수 있는 것</h2><ul class="gets">${n.ben.map(b => `<li>${ic("i-check")}<span>${esc(b)}</span></li>`).join("")}</ul></section>` : ""}
     <div class="dactions">
       ${(n.links || []).map(([t,l]) => `<a class="btn pri" href="${esc(l)}">${esc(t)} ${ic("i-ext")}</a>`).join("")}
       ${n.url ? `<a class="btn ${n.links.length ? "sec" : "pri"}" href="${esc(n.url)}">공지 원문 보기 ${ic("i-ext")}</a>` : ""}
