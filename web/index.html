@@ -3,81 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.png">
 <title>컴공 혜택 모아보기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 마감과 자격을 먼저 말해주는 차분한 학교 안내 데스크. 짧고 분명하게.
-   IDEA: 디렉터리형 혜택 목록. 검색과 필터가 맨 위, 가장 급한 마감은 진행 막대가 달린 알림으로.
-   PICTURE: 남색 헤더 안의 검색창 + "가장 급한 마감" 카드(남은 일수, 신청 기간 진행 막대). 그 아래 작동하는 카드 목록.
-   COLOUR and TYPE: 기관 남색 #1E3A5F, 링크 파랑 #2563EB, 혜택 초록 #15803D, 마감 빨강 #DC2626, 바탕 #F8FAFC. Noto Sans KR 한 가족, 굵기로 위계.
-   LAYOUT: 모바일 한 열 → 760px부터 헤더 2열, 카드 자동 그리드. 칩은 줄바꿈, 터치 44px, 초점 링 3px. */
+/* VOICE: 같은 과 선배가 알려주듯 짧고 분명하게. 마감과 대상을 먼저.
+   IDEA: 한국공학대 로고와 그 색(파랑·하늘·청록)을 그대로 쓴 학생용 혜택 목록(학교 공모전 제출작).
+   PICTURE: 공대 블루 머리 왼쪽 위에 학교 로고와 사이트 이름, PC에서는 오른쪽에 큰 로고. 그 위에 "지금 신청할 수 있는 혜택 N개" 한 문장, 검색, 가장 급한 마감 한 줄.
+   COLOUR and TYPE: 공대 블루 #3669B1, 딥 블루 #1D3B6E, 하늘 #6CC5EE, 청록 #03BED0, 바탕 #EEF4FB, 마감 빨강 #D92D20. IBM Plex Sans KR 한 가족.
+   LAYOUT: 휴대폰 한 열, 머리는 짧게 해서 첫 화면에 목록이 보이게. 760px부터 카드 자동 그리드. 터치 44px, 초점 링 3px. */
 :root{color-scheme:light dark;
---primary:light-dark(#1E3A5F,#16293f);--on-primary:#fff;
---link:light-dark(#2563EB,#8ab4ff);--ok:light-dark(#15803D,#4ade80);--urgent:light-dark(#DC2626,#ff8a80);
---bg:light-dark(#F8FAFC,#0b1220);--fg:light-dark(#0F172A,#e6ecf5);--card:light-dark(#FFFFFF,#111a2b);
---muted:light-dark(#E9EEF5,#1a2638);--mfg:light-dark(#475569,#a3b1c4);--border:light-dark(#CBD5E1,#2a3a52);
---ring:light-dark(#1E3A5F,#8ab4ff);--warnbg:light-dark(#FFF7E0,#2a2412);--warnfg:light-dark(#6B4E00,#f3d27a)}
+--primary:light-dark(#3669B1,#1D3B6E);--deep:light-dark(#1D3B6E,#BFD7F5);--on-primary:#fff;
+--sky:#6CC5EE;--teal:light-dark(#037F8C,#4FD6E3);
+--link:light-dark(#2B5CA6,#8EC3F5);--ok:light-dark(#037F8C,#4FD6E3);--urgent:light-dark(#D92D20,#FF8A80);
+--bg:light-dark(#EEF4FB,#0A1426);--fg:light-dark(#14233F,#E4ECF7);--card:light-dark(#FFFFFF,#101D35);
+--muted:light-dark(#E3ECF8,#18284A);--mfg:light-dark(#4A5B78,#A3B4CE);--border:light-dark(#CFDCEE,#253A60);
+--ring:light-dark(#1D3B6E,#8EC3F5);--warnbg:light-dark(#FFF6DB,#2A2412);--warnfg:light-dark(#6B4E00,#F3D27A)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
 svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 a{color:var(--link)}
 :focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
 .skip{position:absolute;left:12px;top:-60px;background:var(--card);color:var(--fg);padding:10px 14px;border-radius:8px;z-index:9}
 .skip:focus{top:12px}
+.skip-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
-header{background:var(--primary);color:var(--on-primary);padding:clamp(28px,5vw,56px) 0 clamp(24px,4vw,44px)}
-.hgrid{display:grid;gap:24px}
-.eyebrow{font-size:14px;color:#c7d4e6;display:flex;align-items:center;gap:6px}
-header h1{font-size:clamp(28px,4.6vw,44px);line-height:1.15;font-weight:800;margin-top:8px}
-.searchbox{margin-top:20px}
-.searchbox label{display:block;font-size:14px;color:#c7d4e6;margin-bottom:6px}
-.sfield{display:flex;align-items:center;gap:10px;background:#fff;color:#0F172A;border-radius:12px;padding:0 14px;min-height:52px}
-.sfield input{flex:1;border:0;outline:0;background:transparent;font:16px "Noto Sans KR",sans-serif;color:#0F172A;min-height:50px}
-.sfield:focus-within{outline:3px solid #8ab4ff;outline-offset:2px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
-.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:24px;line-height:1.2}
-.stat span{font-size:13px;color:#c7d4e6}
-.urgent{background:var(--card);color:var(--fg);border-radius:16px;padding:20px;box-shadow:0 12px 32px rgba(2,12,30,.28)}
-.urgent .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.urgent .dd{font-size:clamp(40px,6vw,56px);font-weight:800;line-height:1;color:var(--urgent)}
-.urgent h2{font-size:20px;line-height:1.35;margin:12px 0 4px}
-.urgent .sub{font-size:14px;color:var(--mfg)}
-.bar{height:8px;border-radius:99px;background:var(--muted);margin:16px 0 6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--urgent);border-radius:99px}
-.barlbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mfg)}
+header{position:relative;overflow:hidden;background:var(--primary);color:var(--on-primary);padding:22px 0 20px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:52px;height:52px;border-radius:50%;background:#fff;padding:2px;flex:none}
+.biglogo{display:none}
+header .wrap{position:relative}
+.site{margin:0;font-size:16px;font-weight:700;color:#fff;line-height:1.3}
+.site small{display:block;font-size:13px;font-weight:400;color:#CFE0F5}
+header h1{font-size:clamp(25px,6.4vw,40px);line-height:1.25;font-weight:700;margin:20px 0 6px;max-width:15em}
+.asof{margin:0;font-size:14px;color:#CFE0F5}
+.searchbox{margin-top:18px;max-width:560px}
+.sfield{display:flex;align-items:center;gap:10px;background:#fff;color:#14233F;border-radius:12px;padding:0 14px;min-height:50px;box-shadow:0 1px 0 rgba(13,32,66,.25)}
+.sfield input{flex:1;border:0;outline:0;background:transparent;font:16px "IBM Plex Sans KR",sans-serif;color:#14233F;min-height:48px}
+.sfield input::placeholder{color:#6B7A94}
+.sfield:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+.soonest{margin-top:12px;max-width:560px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;
+  padding:10px 12px 10px 14px;border-radius:12px;background:rgba(9,27,61,.32);color:#fff;text-decoration:none;min-height:52px}
+.soonest:hover{background:rgba(9,27,61,.45)}
+.soonest .d{font-weight:700;font-size:15px;color:#fff;background:#D92D20;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.soonest .t{font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soonest .t small{display:block;font-size:12.5px;font-weight:400;color:#CFE0F5}
+.soonest.calm{grid-template-columns:minmax(0,1fr)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
 .btn.pri{background:var(--primary);color:#fff;border:1px solid var(--primary)}
-:root[data-theme=dark] .btn.pri{background:#2563EB;border-color:#2563EB}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:#2563EB;border-color:#2563EB}}
 .btn.pri:hover{filter:brightness(1.12)}
 .btn.sec{background:transparent;color:var(--link);border:1px solid var(--border)}
 .btn.sec:hover{border-color:var(--link)}
-.urgent .btn{margin-top:14px;width:100%}
 main{padding:28px 0 40px}
 .fgroup{margin-bottom:14px}
 .fgroup h2{font-size:14px;font-weight:700;color:var(--mfg);margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--fg);font:500 15px "Noto Sans KR",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,border-color .15s}
-.chip:hover{border-color:var(--fg)}
-.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--fg);font:500 15px "IBM Plex Sans KR",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--primary)}
+.chip[aria-pressed=true]{background:var(--deep);color:var(--card);border-color:var(--deep)}
 .chip small{font-size:13px;opacity:.75}
 .count{font-size:15px;color:var(--mfg);margin:18px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .chead{display:flex;align-items:center;gap:10px}
 .cicon{width:40px;height:40px;border-radius:10px;background:var(--muted);color:var(--primary);display:grid;place-items:center;flex:none}
-:root[data-theme=dark] .cicon{color:#8ab4ff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cicon{color:#8ab4ff}}
+:root[data-theme=dark] .cicon{color:#8EC3F5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cicon{color:#8EC3F5}}
 .cat{font-size:14px;color:var(--mfg);flex:1}
 .pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
-.p-open{background:light-dark(#DCFCE7,#12321f);color:var(--ok)}
+.p-open{background:light-dark(#D9F4F7,#0E3640);color:var(--ok)}
 .p-soon{background:light-dark(#FEE2E2,#3a1715);color:var(--urgent)}
-.p-always{background:light-dark(#DBEAFE,#14254a);color:var(--link)}
+.p-always{background:light-dark(#E1EBF8,#16294D);color:var(--link)}
 .p-check{background:var(--warnbg);color:var(--warnfg)}
 .p-info{background:var(--muted);color:var(--mfg)}
 .card h3{font-size:18px;line-height:1.4;font-weight:700}
@@ -151,8 +151,7 @@ summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:
 .closed a{color:var(--fg);text-decoration:none}.closed a:hover{text-decoration:underline}
 .closed span{color:var(--mfg);font-size:14px;white-space:nowrap}
 footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;color:var(--mfg)}
-@media(min-width:760px){.hgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:end;gap:40px}}
-@media(max-width:420px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:760px){header{padding:40px 0 36px}.brand img{display:none}.biglogo{display:block;position:absolute;right:max(16px,4vw);top:50%;transform:translateY(-50%);width:clamp(180px,22vw,240px);height:auto;border-radius:50%;background:#fff;padding:6px}}
 @media(prefers-reduced-motion:no-preference){.card{animation:rise .3s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
 </style>
 </head>
@@ -185,18 +184,20 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
 </svg>
 
 <header>
-  <div class="wrap hgrid">
-    <div>
-      <div class="eyebrow"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span id="asof"></span></div>
-      <h1>놓치기 쉬운 컴공 혜택,<br>마감 순서로 모았어요</h1>
-      <div class="searchbox" role="search">
-        <label for="q">혜택 검색</label>
-        <div class="sfield">
-          <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-          <input id="q" type="search" placeholder="예: 장학금, 할인, 취업" autocomplete="off">
-        </div>
+  <div class="wrap">
+    <div class="brand">
+      <img src="logo.png" alt="한국공학대학교" width="52" height="52">
+      <p class="site">컴공 혜택 모아보기<small>한국공학대학교 컴퓨터공학부</small></p>
+    </div>
+    <img class="biglogo" src="logo.png" alt="" aria-hidden="true" width="260" height="260">
+    <h1 id="headline">지금 신청할 수 있는 혜택을 모았어요</h1>
+    <p class="asof" id="asof"></p>
+    <div class="searchbox" role="search">
+      <label for="q" class="skip-label">혜택 검색</label>
+      <div class="sfield">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="q" type="search" placeholder="장학금, 할인, 취업처럼 찾아보세요" autocomplete="off">
       </div>
-      <div class="stats" id="stats"></div>
     </div>
     <div id="hero"></div>
   </div>
@@ -225,6 +226,7 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
 
 <footer>
   <div class="wrap">
+    컴퓨터공학부 학생이 만든 비공식 사이트예요. 학교에서 운영하지 않아요.<br>
     출처: 한국공학대학교 컴퓨터공학부 학부공지. <span id="src"></span> 상태와 D-day는 페이지를 여는 날짜 기준으로 계산돼요.
     본문·포스터·첨부를 AI로 정리한 내용이라 틀릴 수 있어요. 확인하지 못한 정보는 노란 경고로 표시했어요. 신청 전에는 반드시 공지 원문을 확인하세요.
   </div>
@@ -277,33 +279,22 @@ const rank = {soon:0,open:1,always:2,check:3,info:4};
 const live = N.filter(n => n.st !== "closed").sort((a,b) => rank[a.st]-rank[b.st] || (a.dd ?? 999)-(b.dd ?? 999));
 const closed = N.filter(n => n.st === "closed").sort((a,b) => (b.closeDate || "").localeCompare(a.closeDate || ""));
 
-document.getElementById("asof").textContent =
-  `${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일 기준 · 컴퓨터공학부 학부공지`;
-
-const c = k => N.filter(n => k.includes(n.st)).length;
-document.getElementById("stats").innerHTML =
-  [["신청 가능",c(["open","soon"])],["상시",c(["always"])],["확인 필요",c(["check"])],["마감",c(["closed"])]]
-  .map(([l,v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+const upd0 = window.NOTICES_UPDATED;
+document.getElementById("asof").textContent = upd0
+  ? `${+upd0.slice(5, 7)}월 ${+upd0.slice(8, 10)}일 갱신, 컴퓨터공학부 학부공지 기준`
+  : "컴퓨터공학부 학부공지 기준";
+const canApply = live.filter(n => ["open","soon","always"].includes(n.st)).length;
+document.getElementById("headline").textContent = canApply
+  ? `지금 신청할 수 있는 혜택 ${canApply}개`
+  : "지금 신청할 수 있는 혜택이 없어요";
 
 const href = n => `#n-${encodeURIComponent(n.id)}`;
+// 가장 급한 마감 한 줄. 휴대폰 첫 화면에서 목록을 밀어내지 않도록 짧게.
 const u = live.find(n => n.dd != null);
-const hero = document.getElementById("hero");
-if (u) {
-  let pct = null;
-  if (u.start) { const tot = toD(u.end) - toD(u.start), gone = today - toD(u.start); pct = Math.max(0, Math.min(100, Math.round(gone / tot * 100))); }
-  hero.innerHTML = `
-  <section class="urgent" aria-labelledby="u-t">
-    <div class="top"><span class="pill ${PC[u.st]}">${ic("i-clock")}가장 급한 마감</span><span class="cat" style="flex:none">${esc(u.cat)}</span></div>
-    <div class="dd" style="margin-top:14px">${ddText(u.dd)}</div>
-    <h2 id="u-t">${esc(u.title)}</h2>
-    <div class="sub">${u.start ? fmt(u.start) + " ~ " : ""}${fmt(u.end)} 마감</div>
-    ${pct != null ? `<div class="bar" role="progressbar" aria-label="신청 기간 경과" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-    <div class="barlbl"><span>신청 기간 ${pct}% 지남</span><span>${u.dd}일 남음</span></div>` : ""}
-    <a class="btn pri" href="${href(u)}">자세히 보기 ${ic("i-chev")}</a>
-  </section>`;
-} else {
-  hero.innerHTML = `<section class="urgent"><h2>지금 마감이 다가오는 혜택은 없어요</h2><p class="sub">상시 혜택을 아래에서 확인하세요.</p></section>`;
-}
+document.getElementById("hero").innerHTML = u
+  ? `<a class="soonest" href="${href(u)}"><span class="d">${ddText(u.dd)}</span>
+      <span class="t">${esc(u.title)}<small>가장 급한 마감, ${fmt(u.end)}까지</small></span>${ic("i-chev")}</a>`
+  : `<p class="soonest calm"><span class="t">이번 주에 마감되는 혜택은 없어요<small>상시 혜택은 아래에서 볼 수 있어요</small></span></p>`;
 
 const fact = (icon, label, val, cls = "") => val ? `<div class="fact">${ic(icon)}<dt>${label}</dt><dd class="${cls}">${esc(val)}</dd></div>` : "";
 const periodOf = n => n.end ? `${n.start ? fmt(n.start) + " ~ " : ""}${fmt(n.end)}${n.dd != null && n.dd >= 0 ? ` (${ddText(n.dd)})` : ""}` : n.always ? "상시" : n.when ? "" : "확인 필요";
@@ -421,6 +412,7 @@ const matchQ = n => !q || [n.title, n.full, n.sum, n.cat, n.who, n.how, ...(n.be
 const render = () => {
   fs.innerHTML = SF.map(([k,l]) => {
     const num = live.filter(n => (k === "all" || n.st === k || (k === "open" && n.st === "soon"))).length;
+    if (!num && k !== "all" && k !== st) return ""; // 0개인 상태는 칩을 숨겨 휴대폰 공간을 아낀다
     return `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === st}">${l} <small>${num}</small></button>`;
   }).join("");
   fc.innerHTML = cats.map(k => `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${k === cat}">${k === "all" ? "전체 분야" : ic("c-" + k) + esc(k)}</button>`).join("");
