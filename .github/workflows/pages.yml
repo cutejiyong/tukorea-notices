@@ -1,4 +1,6 @@
-# web/ 폴더를 GitHub Pages로 배포한다(휴대폰에서 보기용).
+# 매일 아침 9시에 web/ 폴더를 GitHub Pages로 배포하고(휴대폰에서 보기용),
+# 지난 아침 이후 새로 들어온 신청 가능 혜택이 있으면 GitHub 이슈로 알린다(GitHub 앱·메일로 알림이 온다).
+# 밤 10시 수집 → 08:23 예약 세션의 포스터·첨부 정리 → 9시 사이트 반영·알림 순서다.
 # 켜는 법: Settings > Pages > Build and deployment > Source 를 "GitHub Actions"로 바꾼다.
 # Pages를 켜기 전에는 이 워크플로가 실행되지 않는다.
 name: 페이지 배포
@@ -7,9 +9,9 @@ on:
   push:
     branches: [main]
     paths: ["web/**"]
-  workflow_run:
-    workflows: ["공지 수집", "AI 정리 반영"]   # 봇이 올린 데이터 커밋은 push 이벤트를 만들지 않아서 수집이 끝난 뒤에 배포한다
-    types: [completed]
+  schedule:
+    - cron: "3 0 * * *"     # 한국 시간 오전 9시 3분
+    - cron: "33 0 * * *"    # 예비 실행(9시 회차가 빠졌을 때). 알림은 같은 글을 두 번 보내지 않는다.
   workflow_dispatch:
 
 permissions:
@@ -37,3 +39,49 @@ jobs:
           path: web
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  notify:
+    # 예약 실행(아침)과 수동 실행 때만 알린다. 사이트 코드 수정(push)으로 배포될 때는 알리지 않는다.
+    if: github.event_name != 'push'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: 의존성 설치
+        run: pip install -r requirements.txt
+      - name: 새 혜택 확인
+        run: python notice_crawler.py --publish-report new_items.md
+      - name: 알린 글 기록
+        run: |
+          git add published.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "아침 알림 기록 ($(TZ=Asia/Seoul date +%F))"
+            git push
+          fi
+      - name: 새 혜택 알림(이슈)
+        if: hashFiles('new_items.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "컴퓨터공학부 학부공지에 새 혜택이 올라왔어요. 사이트에도 반영했어요."
+            echo
+            cat new_items.md
+            echo
+            echo "AI가 정리한 내용이라 틀릴 수 있어요. 신청 전에 공지 원문을 꼭 확인하세요."
+          } > body.md
+          gh api "repos/${{ github.repository }}/issues" \
+            -f title="새 혜택 알림 $(TZ=Asia/Seoul date +%F)" \
+            -F body=@body.md \
+            -f "assignees[]=${{ github.repository_owner }}"

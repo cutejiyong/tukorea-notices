@@ -40,12 +40,13 @@ pbpaste | python notice_crawler.py --paste -     # macOS: 클립보드에서 바
 
 | 시간(KST) | 누가 | 하는 일 |
 |---|---|---|
-| 08:17, 12:17, 18:17 | GitHub Actions `공지 수집` (`crawl.yml`, 예약 실행이 가끔 빠져서 세 번) | 새 공지의 제목·날짜·링크를 규칙으로 정리(`--no-ai`)하고, 새 글이 있으면 "새 혜택 알림" 이슈를 연다 |
-| 09:43 | Claude Code 예약 세션 (사용자 구독) | `docs/ai-daily.md`대로 포스터·첨부를 읽고 `ai-results/latest.json`을 자기 브랜치에 push |
+| 22:03 (예비 00:33) | GitHub Actions `공지 수집` (`crawl.yml`) | 새 공지의 제목·날짜·링크를 규칙으로 정리(`--no-ai`)해 `main`에 저장한다. 사이트는 아직 바뀌지 않는다 |
+| 08:23 | Claude Code 예약 세션 (사용자 구독) | `docs/ai-daily.md`대로 포스터·첨부를 읽고 `ai-results/latest.json`을 자기 브랜치에 push |
 | 직후 | GitHub Actions `AI 정리 반영` (`ai-merge.yml`) | 결과를 검증해 `main`의 `notices.json`에 합치고 세션 브랜치를 지운다 |
+| 09:03 (예비 09:33) | GitHub Actions `페이지 배포` (`pages.yml`) | 사이트를 한 번에 갱신하고, 지난 아침 이후 새로 들어온 신청 가능 혜택이 있으면 "새 혜택 알림" 이슈를 연다(`published.json`에 알린 글을 기록해 두 번 알리지 않음) |
 
 - 알림 이슈는 저장소 주인에게 배정됩니다. GitHub 앱을 깔아 두면 휴대폰으로 알림이 옵니다.
-- 포스터뿐인 공지는 처음 수집될 때 "내용 확인 중"으로 보이고, 다음 09:43 정리 이후 혜택·기간·대상이 채워집니다(12:17·18:17에 들어온 글은 다음 날 아침).
+- 밤에 모은 글을 아침에 AI 정리까지 마친 뒤 한 번에 올리므로, 알림과 사이트에는 혜택·기간·대상이 채워진 상태로 나옵니다(사용자 결정, 2026-12-15).
 - 구독 사용량이 부족해 예약 세션이 못 돈 날은, 다음 세션이 밀린 글을 함께 정리합니다.
 - (선택) Secrets에 `ANTHROPIC_API_KEY`를 넣으면 `공지 수집`이 Claude API로 바로 정리합니다(공지 1건에 약 4센트).
 4. (선택) Settings > Pages > Source를 "GitHub Actions"로 바꾸면 `web/` 페이지가 `https://<아이디>.github.io/tukorea-notices/`에 올라가고, 수집이 끝날 때마다 다시 배포됩니다.
