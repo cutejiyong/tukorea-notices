@@ -43,7 +43,7 @@ td li { margin: 2px 0; }
 <h2>■ 제안 내용</h2>
 <table>
 <tr><th>분야</th><td><span class="check">□ 환경개선</span><span class="check">□ 인프라 구축</span><span class="check">■ 학생 복지 향상</span><span class="check">□ 대외 홍보</span><span class="check">□ 기타</span></td></tr>
-<tr><th>사업명</th><td><b>AI 기반 학교 공지 혜택 요약·알림 서비스 「놓친 혜택 ZERO」</b></td></tr>
+<tr><th>사업명</th><td><b>AI 기반 학교 공지 혜택 요약·정리 서비스 「놓친 혜택 ZERO」</b></td></tr>
 <tr><th>제안 배경 및<br>사업 필요성</th><td><ul>
 <li>학과 공지 게시판에는 장학금, 비교과 프로그램, 공모전, 취업 프로그램 등 학생 혜택 공지가 수업·행정 공지와 섞여 올라옴. 예를 들어 <b>컴퓨터공학부 학부공지</b>를 시제품으로 분석한 결과(2026년 12월 기준 최근 12건), <b>12건 중 10건이 혜택 관련 공지</b>였고 <b>7건에는 PDF·HWP 등 첨부파일</b>이 딸려 있었음 <span class="note">(컴퓨터공학부 게시판에 한정한 수치)</span></li>
 <li>핵심 정보(대상, 신청기간, 신청방법)가 본문이 아닌 <b>첨부 PDF·HWP나 포스터 이미지</b> 안에만 있는 경우가 많아, 학생이 글마다 첨부를 내려받아 열어 봐야 내용을 알 수 있음</li>
@@ -52,7 +52,7 @@ td li { margin: 2px 0; }
 <li>제안자가 이미 <b>작동하는 시제품</b>을 개발하여 컴퓨터공학부 학부공지 게시판으로 검증함. 공지 본문·첨부·이미지를 읽고 혜택 정보를 정리해 웹페이지로 보여주며, 매일 자동으로 새 공지를 수집하도록 설정함 (별첨 화면 참고)</li>
 </ul></td></tr>
 <tr><th>기대효과</th><td><ul>
-<li><b>학생 복지:</b> 받을 수 있는 혜택을 한눈에 확인하고 마감 전에 알림을 받아 신청 누락 감소</li>
+<li><b>학생 복지:</b> 받을 수 있는 혜택을 마감 순으로 한눈에 확인하여 신청 누락 감소</li>
 <li><b>예산 효율화:</b> 새 사업을 만들지 않고, 이미 편성된 장학·지원 예산의 실제 활용률을 높임 (적은 비용으로 기존 예산의 효과를 키움)</li>
 <li><b>행정 부담 완화:</b> 참여 저조로 인한 재공지·마감 연장·개별 안내 업무 감소</li>
 <li><b>저비용:</b> 별도 인력·서버 없이 연 16만원 수준으로 운영 가능하여 비용 대비 효과가 큼</li>
@@ -61,7 +61,7 @@ td li { margin: 2px 0; }
 <tr><th>시행 계획<br>(세부과제)</th><td><ul>
 <li><b>과제1 수집·분석:</b> 학교가 수집을 허용한 공지 게시판에서 새 공지를 매일 수집하고, 본문·첨부(PDF/HWP/이미지)를 AI로 분석해 분류·혜택·대상·신청기간·신청방법·링크를 추출 <span class="note">(컴퓨터공학부 학부공지 기준 시제품 구현)</span></li>
 <li><b>과제2 정리 페이지:</b> 혜택 공지를 "마감임박 / 신청가능 / 상시 / 마감"으로 정리한 웹페이지 제공, 항목마다 <b>원문 링크를 함께 표시</b>하여 최종 확인은 원문으로 하도록 안내 <span class="note">(컴퓨터공학부 학부공지 기준 시제품 구현)</span></li>
-<li><b>과제3 알림·홍보:</b> 교내 건물 게시판에 QR 포스터를 부착해 이용을 안내하고, 신규 혜택·마감 임박 공지를 이메일 등으로 알림</li>
+<li><b>과제3 홍보:</b> 교내 건물 게시판에 QR 포스터를 부착해 이용을 안내. 신규 혜택·마감 임박 알림은 추후 자체 알림 기능 도입을 검토</li>
 <li><b>과제4 학교 협조 요청:</b> 학교 포털 사이트 공지의 수집 허용(또는 공지 데이터 제공)을 요청. 현재 포털은 수집이 허용되지 않아, 허용 전까지는 수집이 허용된 컴퓨터공학부 학부공지로 운영</li>
 <li><b>과제5 전체 학생 대상 시범 운영:</b> 2027년 3월부터 전체 학생을 대상으로 시범 운영하고 짧은 설문으로 의견 수렴. 포털 공지를 연동하려면 포털 게시판 구조에 맞춘 <b>수집 설정</b>과 <b>학과별로 혜택을 나눠 보는 기능</b> 추가가 필요함</li>
 </ul></td></tr>
@@ -89,12 +89,13 @@ td li { margin: 2px 0; }
 <li><b>관리 담당:</b> 행정 담당자가 월 1회 정리 페이지가 정상 갱신되는지만 확인 (월 30분 이내)</li>
 <li><b>인계:</b> 제안자는 2027년 2월 졸업 예정으로, 졸업 전까지 운영 설명서(점검 방법, 문제 발생 시 대처법)와 코드를 행정 담당자에게 인계함. 학교 홈페이지 구조가 크게 바뀌지 않는 한 자동 수집은 그대로 동작하며, 구조가 바뀐 경우에만 수집 설정 수정이 필요함</li>
 <li><b>정확도 관리:</b> 모든 항목에 원문 링크 표시, AI가 읽지 못한 정보는 "확인필요"로 별도 표시, 학기 초 표본 점검</li>
-<li><b>성과 지표:</b> 월별 이용자 수, 알림 구독자 수, 이용자 설문(혜택을 새로 알게 됐는지·신청했는지) 결과</li>
-<li><b>개인정보·보안:</b> 공개 게시물만 수집하며 학생 개인정보는 알림용 이메일 외에 수집하지 않음</li>
+<li><b>성과 지표:</b> 월별 이용자 수, 이용자 설문(혜택을 새로 알게 됐는지·신청했는지) 결과</li>
+<li><b>개인정보·보안:</b> 공개 게시물만 수집하며, 로그인 없이 이용하는 방식이라 학생 개인정보를 수집하지 않음</li>
 </ul></td></tr>
 <tr><th>참고사항</th><td><ul>
 <li>현재 시제품은 Python으로 개발되어 컴퓨터공학부 학부공지 게시판의 글 목록·본문·첨부를 실제로 수집·정리하는 것을 확인함</li>
-<li>별첨: 시제품 혜택 정리 페이지 화면 캡처</li>
+<li>시제품 주소: <b>https://cutejiyong.github.io/tukorea-notices/</b> (별첨의 QR 코드로 휴대폰에서 바로 확인 가능)</li>
+<li>별첨: 시제품 혜택 정리 페이지 화면 캡처 및 QR 코드</li>
 </ul>
 <div class="note" style="margin-top:4px">※ 추가 자료가 있는 경우 별도 첨부</div></td></tr>
 </table>
@@ -116,7 +117,7 @@ td li { margin: 2px 0; }
 <div style="page-break-before: always">
 <div class="tag">[별첨]</div>
 <h1 style="font-size:16pt">시제품 혜택 정리 페이지 화면</h1>
-<p class="note" style="text-align:center">컴퓨터공학부 학부공지를 수집·정리한 화면 (2026년 12월 15일 기준). 마감 순 정렬, 검색, 상태·분야 필터, 항목별 상세 화면과 원문 링크 제공</p>
-<img src="별첨_시제품화면.png" style="display:block; width:100%; max-height:235mm; object-fit:contain; border:1px solid #bbb; margin-top:6px">
+<table style="border:none; margin:4px 0 2px"><tr><td style="border:none; vertical-align:middle; padding:0 10px 0 0"><p class="note" style="margin:0">컴퓨터공학부 학부공지를 수집·정리한 화면 (2026년 12월 15일 기준). 마감 순 정렬, 검색, 상태·분야 필터, 항목별 상세 화면과 원문 링크 제공</p><p style="margin:6px 0 0; font-size:10pt">바로 보기: <b>https://cutejiyong.github.io/tukorea-notices/</b></p></td><td style="border:none; width:30mm; padding:0; text-align:center"><img src="qr_시제품.png" style="width:28mm; height:28mm"><div class="note">휴대폰으로 스캔</div></td></tr></table>
+<img src="별첨_시제품화면.png" style="display:block; width:auto; max-width:100%; max-height:200mm; border:1px solid #bbb; margin:6px auto 0">
 </div>
 </body></html>
