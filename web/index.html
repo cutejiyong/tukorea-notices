@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.png">
 <title>컴공 혜택 모아보기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 같은 과 선배가 알려주듯 짧고 분명하게. 마감과 대상을 먼저.
-   IDEA: 한국공학대 로고의 파랑·하늘·청록과 육각 별을 이루는 마름모 조각을 빌린 학생용 혜택 목록(엠블럼 자체는 쓰지 않는 비공식 사이트).
-   PICTURE: 공대 블루 머리 오른쪽에 크게 잘린 마름모 별 조각. 그 위에 "지금 신청할 수 있는 혜택 N개" 한 문장, 검색, 가장 급한 마감 한 줄.
+   IDEA: 한국공학대 로고와 그 색(파랑·하늘·청록)을 그대로 쓴 학생용 혜택 목록(학교 공모전 제출작).
+   PICTURE: 공대 블루 머리 왼쪽 위에 학교 로고와 사이트 이름, PC에서는 오른쪽에 큰 로고. 그 위에 "지금 신청할 수 있는 혜택 N개" 한 문장, 검색, 가장 급한 마감 한 줄.
    COLOUR and TYPE: 공대 블루 #3669B1, 딥 블루 #1D3B6E, 하늘 #6CC5EE, 청록 #03BED0, 바탕 #EEF4FB, 마감 빨강 #D92D20. IBM Plex Sans KR 한 가족.
    LAYOUT: 휴대폰 한 열, 머리는 짧게 해서 첫 화면에 목록이 보이게. 760px부터 카드 자동 그리드. 터치 44px, 초점 링 3px. */
 :root{color-scheme:light dark;
@@ -32,10 +33,13 @@ a{color:var(--link)}
 .skip-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
 header{position:relative;overflow:hidden;background:var(--primary);color:var(--on-primary);padding:22px 0 20px}
-.facet{position:absolute;right:-150px;top:-80px;width:340px;height:auto;pointer-events:none;opacity:.38}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:52px;height:52px;border-radius:50%;background:#fff;padding:2px;flex:none}
+.biglogo{display:none}
 header .wrap{position:relative}
-.site{margin:0;font-size:15px;font-weight:600;color:#DCEAFB;letter-spacing:-.01em}
-header h1{font-size:clamp(25px,6.4vw,40px);line-height:1.25;font-weight:700;margin:14px 0 6px;max-width:15em}
+.site{margin:0;font-size:16px;font-weight:700;color:#fff;line-height:1.3}
+.site small{display:block;font-size:13px;font-weight:400;color:#CFE0F5}
+header h1{font-size:clamp(25px,6.4vw,40px);line-height:1.25;font-weight:700;margin:20px 0 6px;max-width:15em}
 .asof{margin:0;font-size:14px;color:#CFE0F5}
 .searchbox{margin-top:18px;max-width:560px}
 .sfield{display:flex;align-items:center;gap:10px;background:#fff;color:#14233F;border-radius:12px;padding:0 14px;min-height:50px;box-shadow:0 1px 0 rgba(13,32,66,.25)}
@@ -147,7 +151,7 @@ summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:
 .closed a{color:var(--fg);text-decoration:none}.closed a:hover{text-decoration:underline}
 .closed span{color:var(--mfg);font-size:14px;white-space:nowrap}
 footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;color:var(--mfg)}
-@media(min-width:760px){header{padding:40px 0 32px}.facet{right:max(-40px,calc((100vw - 1160px)/2 - 40px));top:-110px;width:560px;opacity:.6}}
+@media(min-width:760px){header{padding:40px 0 36px}.brand img{display:none}.biglogo{display:block;position:absolute;right:max(16px,4vw);top:50%;transform:translateY(-50%);width:clamp(180px,22vw,240px);height:auto;border-radius:50%;background:#fff;padding:6px}}
 @media(prefers-reduced-motion:no-preference){.card{animation:rise .3s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
 </style>
 </head>
@@ -180,9 +184,12 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
 </svg>
 
 <header>
-  <svg class="facet" viewBox="-104 -104 208 208" aria-hidden="true" focusable="false"><polygon points="0.0,-8.0 -27.0,-44.0 0.0,-100.0" fill="#9FDDF7"/><polygon points="0.0,-8.0 0.0,-100.0 27.0,-44.0" fill="#6CC5EE"/><polygon points="6.9,-4.0 24.6,-45.4 86.6,-50.0" fill="#5FD6E2"/><polygon points="6.9,-4.0 86.6,-50.0 51.6,1.4" fill="#03BED0"/><polygon points="6.9,4.0 51.6,-1.4 86.6,50.0" fill="#B5CBEA"/><polygon points="6.9,4.0 86.6,50.0 24.6,45.4" fill="#8EAFD9"/><polygon points="0.0,8.0 27.0,44.0 0.0,100.0" fill="#7FD0F2"/><polygon points="0.0,8.0 0.0,100.0 -27.0,44.0" fill="#0299D6"/><polygon points="-6.9,4.0 -24.6,45.4 -86.6,50.0" fill="#BFE6F3"/><polygon points="-6.9,4.0 -86.6,50.0 -51.6,-1.4" fill="#ACD9E8"/><polygon points="-6.9,-4.0 -51.6,1.4 -86.6,-50.0" fill="#A3BEE3"/><polygon points="-6.9,-4.0 -86.6,-50.0 -24.6,-45.4" fill="#688EC4"/></svg>
   <div class="wrap">
-    <p class="site">컴공 혜택 모아보기</p>
+    <div class="brand">
+      <img src="logo.png" alt="한국공학대학교" width="52" height="52">
+      <p class="site">컴공 혜택 모아보기<small>한국공학대학교 컴퓨터공학부</small></p>
+    </div>
+    <img class="biglogo" src="logo.png" alt="" aria-hidden="true" width="260" height="260">
     <h1 id="headline">지금 신청할 수 있는 혜택을 모았어요</h1>
     <p class="asof" id="asof"></p>
     <div class="searchbox" role="search">
