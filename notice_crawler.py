@@ -15,6 +15,9 @@
     python notice_crawler.py --limit 3       # 테스트용: 3개만 처리
     python notice_crawler.py --refresh       # 이미 처리한 글도 다시 분석
     python notice_crawler.py --paste 공지.txt --url https://...   # 포털 공지 직접 입력
+    python notice_crawler.py --no-ai         # API 없이 제목·날짜·링크만 정리(무료)
+    python notice_crawler.py --export-pending work/   # AI 정리 대기 글의 자료 받기
+    python notice_crawler.py --import-ai results.json # Claude Code 세션의 정리 결과 반영
 
 API 키 없이 수집만 점검:  python notice_crawler.py --dry-run --limit 3
 """
@@ -36,6 +39,7 @@ from urllib.parse import urljoin, urlparse
 
 import anthropic
 import olefile
+import pypdfium2 as pdfium
 from PIL import Image
 import requests
 from bs4 import BeautifulSoup
@@ -57,6 +61,8 @@ MAX_IMAGES = 6                      # 글 하나당 Claude에 보낼 최대 이�
 MIN_IMAGE_SIDE = 150                # 가로·세로 모두 이보다 작으면 로고/아이콘으로 보고 건너뜀
 MAX_IMAGE_BYTES = 5 * 1024 * 1024   # Claude API 이미지 1장 제한
 MAX_PDF_BYTES = 30 * 1024 * 1024
+MAX_PREVIEW_PAGES = 2               # PDF 첨부마다 그림으로 만들 앞쪽 수. 3쪽 이상이면 상세 화면은 1쪽 + 2쪽 앞부분(흐림)만 보여준다
+PREVIEW_WIDTH = 1200                # PDF 쪽을 그림으로 바꿀 때 가로 픽셀
 MAX_BODY_CHARS = 15000
 
 CATEGORIES = ["장학금", "공모전·대회", "교육·특강", "취업·채용", "창업", "행사·체험",
@@ -461,8 +467,31 @@ def system_prompt() -> str:
         "- 제목에 적힌 신청 기간(예: '신청 기간 12.1~12.13')도 근거로 사용하세요.\n"
         "- 신청 링크는 본문 링크 목록이나 이미지에 실제로 적힌 주소만 쓰세요. QR 코드는 주소를 읽지 말고 "
         "how_to_apply에 'QR 코드로 신청'이라고 적으세요.\n"
-        "- 모든 값은 한국어로, 짧고 명확하게 쓰세요."
+        "- 모든 값은 한국어로, 짧고 명확하게 쓰세요.\n"
+        "- 다른 말 없이 save_notice 도구를 정확히 한 번 호출해 결과를 저장하세요."
     )
+
+
+# 실행 중 사용한 토큰(비용 확인용). 가격은 2026-11 기준 Claude API 정가, 달러/100만 토큰.
+PRICES = {"claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50), "claude-opus-5-5": (4.0, 20.0)}
+USAGE = {"input": 0, "output": 0, "calls": 0}
+
+
+def track_usage(usage):
+    USAGE["input"] += (usage.input_tokens or 0) + (getattr(usage, "cache_read_input_tokens", 0) or 0) \
+        + (getattr(usage, "cache_creation_input_tokens", 0) or 0)
+    USAGE["output"] += usage.output_tokens or 0
+    USAGE["calls"] += 1
+
+
+def usage_summary() -> str:
+    if not USAGE["calls"]:
+        return ""
+    line = f"Claude 호출 {USAGE['calls']}회, 입력 {USAGE['input']:,} 토큰, 출력 {USAGE['output']:,} 토큰"
+    if MODEL in PRICES:
+        pin, pout = PRICES[MODEL]
+        line += f", 약 ${USAGE['input'] * pin / 1e6 + USAGE['output'] * pout / 1e6:.3f}"
+    return line
 
 
 def extract_with_claude(client: anthropic.Anthropic, blocks: list[dict]) -> dict:
@@ -476,14 +505,21 @@ def extract_with_claude(client: anthropic.Anthropic, blocks: list[dict]) -> dict
         if i > 0 and len(content) == len(attempts[i - 1]):
             continue
         try:
-            resp = client.messages.create(
+            # 최신 모델은 특정 도구 강제 호출(tool_choice type "tool")을 거부하므로 auto + 지시문으로 부른다.
+            # fallbacks="default": 안전 분류기가 드물게 거절하면 서버가 다른 모델로 이어서 처리한다.
+            resp = client.beta.messages.create(
                 model=MODEL,
-                max_tokens=2000,
+                max_tokens=16000,
                 system=system_prompt(),
                 tools=[SAVE_TOOL],
-                tool_choice={"type": "tool", "name": "save_notice"},
+                tool_choice={"type": "auto"},
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
                 messages=[{"role": "user", "content": content}],
             )
+            track_usage(resp.usage)
+            if resp.stop_reason == "refusal":
+                raise RuntimeError("모델이 이 공지 처리를 거절했습니다.")
             for block in resp.content:
                 if block.type == "tool_use":
                     result = dict(block.input)
@@ -530,6 +566,7 @@ def load(path: Path) -> dict[str, dict]:
 
 
 WEB_JS = Path(__file__).parent / "web" / "notices.js"
+PDF_DIR = Path(__file__).parent / "web" / "pdf"   # PDF 첨부를 쪽별 그림으로 바꿔 둔 곳(페이지에서 바로 띄움)
 
 
 def save(path: Path, items: dict[str, dict]):
@@ -543,6 +580,42 @@ def save(path: Path, items: dict[str, dict]):
         "// notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.\n"
         f"window.NOTICES_UPDATED = {json.dumps(datetime.now().isoformat(timespec='minutes'))};\n"
         f"window.NOTICES = {data};\n", encoding="utf-8")
+
+
+def make_pdf_previews(item: dict) -> list[dict]:
+    """PDF 첨부를 쪽별 JPEG로 바꿔 web/pdf/<글번호>/에 저장한다.
+    PDF는 학교 서버 주소로 <img>에 바로 띄울 수 없어서, 상세 화면에 보이려면 그림으로 만들어 둬야 한다.
+    수집 허용 범위(robots.txt) 밖이거나 받지 못한 파일은 건너뛴다(상세 화면에는 내려받기 링크만 남음)."""
+    out_dir = PDF_DIR / str(item["id"])
+    pages: list[dict] = []
+    pdfs = [a for a in item.get("attachment_links") or [] if a["name"].lower().endswith(".pdf")]
+    for k, att in enumerate(pdfs, 1):
+        data = download(att["url"])
+        if not data or len(data) > MAX_PDF_BYTES:
+            continue
+        try:
+            doc = pdfium.PdfDocument(data)
+            total = len(doc)
+            for i in range(min(total, MAX_PREVIEW_PAGES)):
+                page = doc[i]
+                img = page.render(scale=PREVIEW_WIDTH / page.get_width()).to_pil().convert("RGB")
+                out_dir.mkdir(parents=True, exist_ok=True)
+                name = f"{k}-{i + 1}.jpg"
+                img.save(out_dir / name, "JPEG", quality=80, optimize=True, progressive=True)
+                pages.append({"src": f"pdf/{item['id']}/{name}", "file": att["name"],
+                              "page": i + 1, "pages": total})
+            doc.close()
+        except Exception as e:  # 깨지거나 암호가 걸린 PDF
+            print(f"    ! PDF 미리보기 실패: {att['name']} ({e})")
+    print(f"    PDF 미리보기: {item['id']} - {len(pages)}쪽")
+    return pages
+
+
+def fill_pdf_previews(items: dict[str, dict]):
+    """아직 PDF 미리보기를 만들지 않은 글(pdf_pages 키가 없는 글)만 처리한다. 한 번 만들면 다시 받지 않는다."""
+    for item in items.values():
+        if "pdf_pages" not in item:
+            item["pdf_pages"] = make_pdf_previews(item)
 
 
 # ---------------------------------------------------------------- 직접 입력(포털 공지)
@@ -575,6 +648,7 @@ def run_paste(client, args, items: dict[str, dict]) -> list[str]:
         "posted": date.today().isoformat(),
         "attachments": [],
         **extracted,
+        "ai_done": True,
         "extracted_by": MODEL,
         "processed_at": datetime.now().isoformat(timespec="seconds"),
     }
@@ -599,6 +673,179 @@ def write_new_report(path: Path, new_ids: list[str], items: dict[str, dict]):
     print(f"새 혜택 {len(useful)}건을 {path}에 적었습니다.")
 
 
+# ---------------------------------------------------------------- AI 없이 정리(무료) / Claude Code 세션 정리
+# 비용을 들이지 않는 운영 방식:
+#   1) GitHub Actions가 --no-ai로 새 공지의 제목·날짜·링크만 규칙으로 정리하고 알린다(ai_done=False).
+#   2) Claude Code 정기 세션이 --export-pending으로 자료를 받아 직접 읽고, 결과를 --import-ai로 합친다.
+#      절차는 docs/ai-daily.md에 있다.
+CATEGORY_RULES = [
+    ("장학금", r"장학"),
+    ("공모전·대회", r"공모전|경진대회|대회|해커톤|콘테스트|챌린지"),
+    ("창업", r"창업"),
+    ("할인·자격증", r"할인|자격증|자격시험|응시료"),
+    ("취업·채용", r"채용|취업|인턴|아르바이트|일자리|구직"),
+    ("교육·특강", r"교육|특강|세미나|강좌|부트캠프|설명회|캠프|멘토링"),
+    ("행사·체험", r"행사|투어|체험|박람회|축제|전시"),
+    ("학사·수업", r"수강|교육과정|학사|계절학기|졸업|휴학|복학|교과|성적|등록"),
+]
+_D = r"(?:(\d{4})\s*[.\-/년]\s*)?(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?\.?(?:\s*\([^)]{1,3}\))?"
+RANGE_RE = re.compile(_D + r"[^~\n]{0,14}?~\s*" + _D)
+UNTIL_RE = re.compile(r"~\s*" + _D)                    # "~ 12월 16일" (시작일이 없거나 깨진 경우)
+BY_RE = re.compile(_D + r"\s*(?:[0-9:]{4,5}\s*)?까지")     # "11월 18일(수)까지"
+DATE_LINE_RE = re.compile(r"신청|모집|접수|마감|기간")
+
+
+def _mk_date(y, m, d, base: date) -> date | None:
+    try:
+        year = int(y) if y else base.year
+        out = date(year, int(m), int(d))
+        if not y and out.month < base.month - 6:  # 12월 글의 "1.3" → 다음 해
+            out = date(year + 1, int(m), int(d))
+        return out
+    except ValueError:
+        return None
+
+
+def guess_period(texts: list[str], posted: date) -> tuple[str | None, str | None]:
+    """제목과 '신청/모집/기간'이 들어간 줄에서 'A ~ B' 꼴의 기간을 찾는다. 틀릴 수 있어 확인 필요로 표시한다."""
+    for text in texts:
+        m = RANGE_RE.search(text)
+        if m:
+            start = _mk_date(*m.groups()[:3], posted)
+            end = _mk_date(m.group(4) or (str(start.year) if start else None), m.group(5), m.group(6), posted)
+            if start and end and end < start:
+                end = _mk_date(start.year + 1, m.group(5), m.group(6), posted)
+            if end:
+                return (start.isoformat() if start else None), end.isoformat()
+        for pat in (UNTIL_RE, BY_RE):
+            m = pat.search(text)
+            end = _mk_date(*m.groups(), posted) if m else None
+            if end:
+                return None, end.isoformat()
+    return None, None
+
+
+def basic_extract(article: dict) -> dict:
+    """AI 없이 규칙으로 채울 수 있는 만큼만 채운다. 나머지는 Claude Code 세션이 채운다."""
+    title, body = article["title"], article["body_text"]
+    posted = _parse_date(article["posted"]) or date.today()
+    lines = [l for l in body.splitlines() if DATE_LINE_RE.search(l)]
+    start, end = guess_period([title] + lines, posted)
+    category = next((c for c, pat in CATEGORY_RULES if re.search(pat, title)), None) \
+        or next((c for c, pat in CATEGORY_RULES if re.search(pat, body[:500])), "기타")
+    meaningful = [l for l in (re.sub(r"^AI\s*융합대학\s*컴퓨터공학부\s*", "", x).strip() for x in body.splitlines())
+                  if len(l) >= 12 and l not in title and not l.startswith("※")]
+    summary = " ".join(meaningful[:2])[:140] if len(body) >= 40 and meaningful else \
+        "본문이 포스터 이미지라 내용을 아직 정리하지 못했어요. 공지 원문을 확인하세요."
+    missing = ["AI 정리 전이라 포스터·첨부 내용은 아직 반영되지 않음"]
+    if end:
+        missing.append("신청 기간은 글에서 자동으로 찾은 값이라 확인 필요")
+    return {
+        "short_title": re.sub(r"^\s*\[[^\]]{1,30}\]\s*", "", title)[:40] or title,
+        "category": category, "summary": summary, "benefits": [],
+        "eligibility": None, "apply_start": start, "apply_end": end, "event_dates": None, "event_end": None,
+        "always_open": "상시" in title or "상시모집" in body.replace(" ", ""),
+        "info_only": False, "how_to_apply": None,
+        "apply_links": [l["url"] for l in article.get("links", [])][:3],
+        "contact": None, "missing_info": missing,
+    }
+
+
+def export_pending(items: dict[str, dict], out_dir: Path) -> int:
+    """ai_done이 아닌 학부공지 글의 본문·이미지·첨부를 내려받아 Claude Code 세션이 읽을 수 있게 둔다."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pending = [it for it in items.values() if not it.get("ai_done") and it.get("source") == "컴퓨터공학부 학부공지"]
+    index = []
+    for it in sorted(pending, key=lambda x: x["id"]):
+        print(f"자료 받는 중: {it['title'][:50]}")
+        article = parse_article(it["id"])
+        d = out_dir / it["id"]
+        d.mkdir(exist_ok=True)
+        notes: list[str] = []
+        links = "\n".join(f"- {l['text']} -> {l['url']}" for l in article["links"]) or "(없음)"
+        (d / "body.txt").write_text(f"{article['body_text']}\n\n[본문 링크]\n{links}\n", encoding="utf-8")
+        files = ["body.txt"]
+        for k, url in enumerate(article["images"][:MAX_IMAGES]):
+            data = download(url, notes, "본문 이미지")
+            mt = image_media_type(data) if data else None
+            if not mt:
+                continue
+            try:
+                w, h = Image.open(io.BytesIO(data)).size
+                if w < MIN_IMAGE_SIDE and h < MIN_IMAGE_SIDE:
+                    continue
+            except Exception:
+                pass
+            name = f"image{k}.{mt.split('/')[1]}"
+            (d / name).write_bytes(data)
+            files.append(name)
+        for k, att in enumerate(article["attachments"]):
+            ext = Path(att["name"]).suffix.lower()
+            data = download(att["url"], notes, att["name"])
+            if not data:
+                continue
+            if ext in (".hwp", ".hwpx"):
+                text = hwp_to_text(data) if ext == ".hwp" else hwpx_to_text(data)
+                if text:
+                    (d / f"attach{k}.txt").write_text(f"[첨부 {att['name']}]\n{text}", encoding="utf-8")
+                    files.append(f"attach{k}.txt")
+                else:
+                    notes.append(f"HWP 내용을 읽지 못함: {att['name']}")
+            elif ext in (".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp"):
+                (d / f"attach{k}{ext}").write_bytes(data)
+                files.append(f"attach{k}{ext}")
+            else:
+                notes.append(f"지원하지 않는 첨부 형식이라 제외: {att['name']}")
+        index.append({"id": it["id"], "title": article["title"], "url": article["url"], "posted": article["posted"],
+                      "attachments": [a["name"] for a in article["attachments"]], "files": files, "notes": notes})
+    (out_dir / "pending.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+    return len(index)
+
+
+AI_FIELDS = list(SAVE_TOOL["input_schema"]["properties"])
+DATE_FIELDS = ["apply_start", "apply_end", "event_end"]
+
+
+def validate_ai_result(r: dict) -> list[str]:
+    errs = [f"필수 항목 없음: {k}" for k in SAVE_TOOL["input_schema"]["required"] if k not in r]
+    if r.get("category") not in CATEGORIES:
+        errs.append(f"category가 목록에 없음: {r.get('category')}")
+    for k in DATE_FIELDS:
+        if r.get(k) is not None and not _parse_date(r[k]):
+            errs.append(f"{k} 날짜 형식(YYYY-MM-DD)이 아님: {r[k]}")
+    for k in ("benefits", "apply_links", "missing_info"):
+        if k in r and not isinstance(r[k], list):
+            errs.append(f"{k}는 목록이어야 함")
+    unknown = set(r) - set(AI_FIELDS) - {"id"}
+    if unknown:
+        errs.append(f"모르는 항목: {sorted(unknown)}")
+    return errs
+
+
+def import_ai(items: dict[str, dict], path: Path, extracted_by: str) -> list[str]:
+    """Claude Code 세션이 쓴 결과(JSON 목록)를 검증해 합친다. 하나라도 틀리면 아무것도 바꾸지 않는다."""
+    results = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(results, list):
+        sys.exit("결과 파일은 JSON 목록이어야 합니다.")
+    problems = []
+    for r in results:
+        if str(r.get("id")) not in items:
+            problems.append(f"{r.get('id')}: notices.json에 없는 글")
+        problems += [f"{r.get('id')}: {e}" for e in validate_ai_result(r)]
+    if problems:
+        sys.exit("결과 파일 오류 - 아무것도 반영하지 않았습니다:\n  " + "\n  ".join(problems))
+    done = []
+    for r in results:
+        it = items[str(r["id"])]
+        for k in AI_FIELDS:
+            it[k] = r.get(k)
+        it["ai_done"] = True
+        it["extracted_by"] = extracted_by
+        it["processed_at"] = datetime.now().isoformat(timespec="seconds")
+        done.append(it["id"])
+    return done
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description="컴퓨터공학부 학부공지 혜택 정리")
@@ -612,11 +859,19 @@ def main():
                     help="학교 사이트를 수집하지 않고, 직접 복사한 공지 텍스트(파일 또는 - 로 표준입력)를 정리해 추가")
     ap.add_argument("--url", help="--paste와 함께: 공지 원문 링크")
     ap.add_argument("--title", help="--paste와 함께: 공지 제목")
+    ap.add_argument("--no-ai", action="store_true",
+                    help="Claude API 없이 제목·날짜·링크만 규칙으로 정리 (무료, 나중에 Claude Code 세션이 채움)")
+    ap.add_argument("--export-pending", metavar="폴더",
+                    help="아직 AI 정리가 안 된 글의 본문·이미지·첨부를 폴더에 내려받기 (Claude Code 세션용)")
+    ap.add_argument("--import-ai", metavar="파일",
+                    help="Claude Code 세션이 쓴 정리 결과(JSON 목록)를 검증해 notices.json에 합치기")
+    ap.add_argument("--check", action="store_true", help="--import-ai와 함께: 검사만 하고 반영하지 않기")
+    ap.add_argument("--extracted-by", default="Claude Code 정기 세션", help="--import-ai와 함께: 기록할 정리 주체")
     ap.add_argument("--new-report", metavar="파일",
                     help="이번 실행에서 새로 생긴 신청 가능 혜택을 마크다운으로 저장 (알림용)")
     args = ap.parse_args()
 
-    if args.dry_run:
+    if args.dry_run or args.no_ai or args.export_pending or args.import_ai:
         client = None
     elif not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("ANTHROPIC_API_KEY 환경변수를 먼저 설정하세요. (수집만 점검하려면 --dry-run)")
@@ -626,7 +881,18 @@ def main():
     items = load(out_path)
     new_ids: list[str] = []
 
-    if args.paste:
+    if args.export_pending:
+        n = export_pending(items, Path(args.export_pending))
+        print(f"\nAI 정리가 필요한 글 {n}개의 자료를 {args.export_pending}에 받았습니다.")
+        return
+    if args.import_ai:
+        new_ids = []
+        done = import_ai(items, Path(args.import_ai), args.extracted_by)
+        if args.check:
+            print(f"검사 통과: {len(done)}개 글의 결과에 문제가 없습니다. (--check라 반영하지 않음)")
+            return
+        print(f"{len(done)}개 글의 AI 정리 결과를 반영했습니다.")
+    elif args.paste:
         if args.dry_run:
             sys.exit("--paste는 Claude 호출이 필요해서 --dry-run과 함께 쓸 수 없습니다.")
         new_ids = run_paste(client, args, items)
@@ -635,6 +901,7 @@ def main():
         if args.dry_run:
             print("\n--dry-run: Claude 호출과 파일 저장을 건너뛰었습니다.")
             return
+        fill_pdf_previews(items)
 
     today = date.today()
     for item in items.values():
@@ -648,7 +915,14 @@ def main():
     for item in sorted(items.values(), key=lambda x: (order[x["status"]], x.get("apply_end") or "")):
         end = item.get("apply_end") or "-"
         print(f"[{item['status']:<4}] ({item['category']}) {(item.get('short_title') or item['title'])[:45]}  마감:{end}")
+    if usage_summary():
+        print(usage_summary())
     print(f"\n저장 완료: {out_path.resolve()}")
+
+
+def keep_previews(old: dict | None) -> dict:
+    """--refresh로 다시 정리할 때 이미 만든 PDF 미리보기는 그대로 둔다."""
+    return {"pdf_pages": old["pdf_pages"]} if old and "pdf_pages" in old else {}
 
 
 def crawl(client, args, items: dict[str, dict], out_path: Path) -> list[str]:
@@ -668,6 +942,25 @@ def crawl(client, args, items: dict[str, dict], out_path: Path) -> list[str]:
             print(f"[{n}/{len(todo)}] {article['title'][:60]}")
             print(f"    본문 {len(article['body_text'])}자, 이미지 {len(article['images'])}개, "
                   f"첨부 {len(article['attachments'])}개, 링크 {len(article['links'])}개")
+            if args.no_ai:
+                is_new = article_id not in items
+                items[article_id] = {
+                    "id": article_id, "source": "컴퓨터공학부 학부공지", "url": article["url"],
+                    "title": article["title"], "posted": article["posted"],
+                    "attachments": [a["name"] for a in article["attachments"]],
+                    "images": article["images"][:MAX_IMAGES],
+                    "attachment_links": article["attachments"],
+                    **keep_previews(items.get(article_id)),
+                    **basic_extract(article), "ai_done": False,
+                    "extracted_by": "규칙 기반(AI 정리 대기)",
+                    "processed_at": datetime.now().isoformat(timespec="seconds"),
+                }
+                items[article_id]["status"] = compute_status(items[article_id], date.today())
+                print(f"    규칙 정리: {items[article_id]['category']}, 마감 {items[article_id]['apply_end'] or '-'}")
+                save(out_path, items)
+                if is_new:
+                    done.append(article_id)
+                continue
             blocks, notes = build_content_blocks(article)
             if args.dry_run:
                 kinds = [b["type"] for b in blocks]
@@ -691,7 +984,11 @@ def crawl(client, args, items: dict[str, dict], out_path: Path) -> list[str]:
                 "title": article["title"],
                 "posted": article["posted"],
                 "attachments": [a["name"] for a in article["attachments"]],
+                "images": article["images"][:MAX_IMAGES],
+                "attachment_links": article["attachments"],
+                **keep_previews(items.get(article_id)),
                 **extracted,
+                "ai_done": True,
                 "extracted_by": MODEL,
                 "processed_at": datetime.now().isoformat(timespec="seconds"),
             }

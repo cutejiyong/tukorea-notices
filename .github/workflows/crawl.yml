@@ -1,6 +1,6 @@
 # 매일 학부공지를 확인해 notices.json / web/notices.js를 갱신하고,
 # 새로 생긴 신청 가능 혜택이 있으면 GitHub 이슈로 알린다(이슈가 열리면 GitHub 앱·메일로 알림이 온다).
-# 필요한 설정: Settings > Secrets and variables > Actions > Secrets 에 ANTHROPIC_API_KEY
+# API 키(Secrets의 ANTHROPIC_API_KEY)가 있으면 Claude API로 바로 정리하고, 없으면 무료 모드(--no-ai)로 돈다.
 name: 공지 수집
 
 on:
@@ -23,38 +23,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: API 키 확인
-        id: key
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::warning::ANTHROPIC_API_KEY 시크릿이 없어 수집을 건너뜁니다."
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/setup-python@v5
-        if: steps.key.outputs.ok == 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - name: 의존성 설치
-        if: steps.key.outputs.ok == 'true'
         run: pip install -r requirements.txt
 
       - name: 수집과 정리
-        if: steps.key.outputs.ok == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python notice_crawler.py --pages 1 --new-report new_items.md
+        # API 키가 없으면 --no-ai(무료): 제목·날짜·링크만 정리하고, 포스터·첨부는 Claude Code 정기 세션이 채운다.
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then MODE=""; else MODE="--no-ai"; fi
+          python notice_crawler.py --pages 1 --new-report new_items.md $MODE
 
       - name: 변경 사항 커밋
-        if: steps.key.outputs.ok == 'true'
         run: |
-          git add notices.json web/notices.js
+          git add notices.json web/notices.js web/pdf
           if git diff --cached --quiet; then
             echo "바뀐 내용이 없습니다."
           else
@@ -65,7 +52,7 @@ jobs:
           fi
 
       - name: 새 혜택 알림(이슈)
-        if: steps.key.outputs.ok == 'true' && hashFiles('new_items.md') != ''
+        if: hashFiles('new_items.md') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
