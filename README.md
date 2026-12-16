@@ -38,13 +38,16 @@ pbpaste | python notice_crawler.py --paste -     # macOS: 클립보드에서 바
 
 ### 매일 자동 실행과 알림 (기본: API 비용 없음)
 
-| 시간(KST) | 누가 | 하는 일 |
-|---|---|---|
-| 22:03 (예비 00:33) | GitHub Actions `공지 수집` (`crawl.yml`) | 새 공지의 제목·날짜·링크를 규칙으로 정리(`--no-ai`)해 `main`에 저장한다. 사이트는 아직 바뀌지 않는다 |
-| 08:23 | Claude Code 예약 세션 (사용자 구독) | `docs/ai-daily.md`대로 포스터·첨부를 읽고 `ai-results/latest.json`을 자기 브랜치에 push |
-| 직후 | GitHub Actions `AI 정리 반영` (`ai-merge.yml`) | 결과를 검증해 `main`의 `notices.json`에 합치고 세션 브랜치를 지운다 |
-| 09:03 (예비 09:33) | GitHub Actions `페이지 배포` (`pages.yml`) | 사이트를 한 번에 갱신하고, 지난 아침 이후 새로 들어온 신청 가능 혜택이 있으면 "새 혜택 알림" 이슈를 연다(`published.json`에 알린 글을 기록해 두 번 알리지 않음) |
+아침 08:23 Claude Code 예약 세션(사용자 구독)이 `docs/ai-daily.md`대로 아래 순서를 한 번에 이끕니다. 각 단계는 `tools/gh_workflow.sh`로 GitHub Actions를 실행하고 끝날 때까지 기다립니다.
 
+| 순서 | 누가 | 하는 일 |
+|---|---|---|
+| 1 | GitHub Actions `공지 수집` (`crawl.yml`) | 새 공지의 제목·날짜·링크를 규칙으로 정리(`--no-ai`)해 `main`에 저장한다 |
+| 2 | 예약 세션 | 새 공지의 본문·포스터·첨부를 읽고 `ai-results/latest.json`을 자기 브랜치에 push |
+| 3 | GitHub Actions `AI 정리 반영` (`ai-merge.yml`) | 결과를 검증해 `main`의 `notices.json`에 합치고 세션 브랜치를 지운다 |
+| 4 | GitHub Actions `페이지 배포` (`pages.yml`) | 사이트를 갱신하고, 지난 알림 이후 새로 들어온 신청 가능 혜택이 있으면 "새 혜택 알림" 이슈를 연다(`published.json`에 알린 글을 기록해 두 번 알리지 않음) |
+
+- GitHub의 예약 실행(cron)은 이 저장소에서 한 번도 돌지 않아(2026-12-14~16) 예약 세션이 직접 실행하도록 바꿨습니다. 워크플로의 cron(수집 22:03·00:33, 배포 09:03·09:33)은 예비로 남겨 두었고, 겹쳐 돌아도 결과는 같습니다.
 - 알림 이슈는 저장소 주인에게 배정됩니다. GitHub 앱을 깔아 두면 휴대폰으로 알림이 옵니다.
 - 밤에 모은 글을 아침에 AI 정리까지 마친 뒤 한 번에 올리므로, 알림과 사이트에는 혜택·기간·대상이 채워진 상태로 나옵니다(사용자 결정, 2026-12-15).
 - 구독 사용량이 부족해 예약 세션이 못 돈 날은, 다음 세션이 밀린 글을 함께 정리합니다.
