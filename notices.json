@@ -1,5 +1,45 @@
 [
   {
+    "id": "155597",
+    "source": "컴퓨터공학부 학부공지",
+    "url": "https://ce.tukorea.ac.kr/bbs/ce/201/155597/artclView.do",
+    "title": "[창업교육센터]2026 실리콘밸리 테커(Techeer) 동계 소프트웨어 부트캠프",
+    "posted": "2026-12-16",
+    "attachments": [],
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000360/20261111184816904_50EVCDP8.png",
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000367/[창업교육센터]2026_실리콘밸리_테커(Techeer)_동계_소프트웨어_부트캠프.png"
+    ],
+    "attachment_links": [],
+    "short_title": "2026 실리콘밸리 테커(Techeer) 동계 소프트웨어 부트캠프",
+    "category": "창업",
+    "summary": "AI시대에 경쟁력있는 개발자로 성장하기 위한 실전형 집중 프로그램을 운영하오니 많은 관심 및 신청 해주시기 바랍니다. · 프로그램명: 2026 실리콘밸리 테커(Techeer) 동계 소프트웨어 부트캠프",
+    "benefits": [],
+    "eligibility": null,
+    "apply_start": null,
+    "apply_end": "2026-12-29",
+    "event_dates": null,
+    "event_end": null,
+    "always_open": false,
+    "info_only": false,
+    "how_to_apply": null,
+    "apply_links": [
+      "https://docs.google.com/forms/d/e/1FAIpQLSdJsusy3Zb__Vl17CXzqTnyhwrLsaYe49XAtG2GVjxFPB8aSA/viewform",
+      "https://app.notion.com/native/p/techeer-school/2026-SW-12-1cd91a12609f80f9bfd4c5a900742ab5?deepLinkOpenNewTab=true",
+      "https://www.techeer.net/"
+    ],
+    "contact": null,
+    "missing_info": [
+      "AI 정리 전이라 포스터·첨부 내용은 아직 반영되지 않음",
+      "신청 기간은 글에서 자동으로 찾은 값이라 확인 필요"
+    ],
+    "ai_done": false,
+    "extracted_by": "규칙 기반(AI 정리 대기)",
+    "processed_at": "2026-12-16T07:26:33",
+    "status": "신청가능",
+    "pdf_pages": []
+  },
+  {
     "id": "155571",
     "source": "컴퓨터공학부 학부공지",
     "url": "https://ce.tukorea.ac.kr/bbs/ce/201/155571/artclView.do",
