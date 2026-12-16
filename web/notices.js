@@ -1,5 +1,5 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-16T02:27";
+window.NOTICES_UPDATED = "2026-12-16T02:29";
 window.NOTICES = [
   {
     "id": "155571",
@@ -13,28 +13,37 @@ window.NOTICES = [
       "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000367/[솔데스크]AI캠퍼스_홍보포스터.jpg"
     ],
     "attachment_links": [],
-    "short_title": "남들 다 하는 뻔한 스펙 말고, 기업이 바로 뽑는 「고용노동부 AI캠퍼스",
-    "category": "할인·자격증",
-    "summary": "고용노동부 X [SOLDESK;] 지금 배우는 AI, 미래를 바꾸는 기술.",
-    "benefits": [],
-    "eligibility": null,
+    "short_title": "고용노동부 AI캠퍼스 무료 실무교육 (솔데스크)",
+    "category": "교육·특강",
+    "summary": "고용노동부 K-디지털트레이닝으로 AI에이전트·클라우드·로봇·온디바이스AI 실무 프로젝트를 6.5개월 동안 무료로 배우고 훈련수당도 받는 취업 교육이에요.",
+    "benefits": [
+      "교육비 2,032만 8천원 전액 무료",
+      "참여교육수당 매월 40~100만원 (개인별 상이, 정부지원금 최대 600만원)",
+      "RedHat OpenShift 프로그램·자격증 전액 지원 (60만원 상당)",
+      "DeepX NPU KIT 개인 제공, NVIDIA 자율주행차·로봇팔 제공 (총 300만원 상당)",
+      "현직자 멘토링, 기업 실무 DB 데이터 제공",
+      "대면 상담 시 스타벅스 쿠폰 증정"
+    ],
+    "eligibility": "3학년 이상 재학생 (국민내일배움카드 발급 가능자)",
     "apply_start": null,
     "apply_end": null,
-    "event_dates": null,
+    "event_dates": "개강 2026-12-29, 3기 개강 2027-02-23 / 종일반 09:30~18:30, 총 1,045시간(6.5개월) / 과정 5개: AI클라우드, AI에이전트Ⅰ·Ⅱ, 디지털트윈 로봇AI, 온디바이스AI",
     "event_end": null,
     "always_open": false,
     "info_only": false,
-    "how_to_apply": null,
+    "how_to_apply": "구글 폼 신청 링크로 신청. 포스터의 QR 코드로 교육 문의 가능",
     "apply_links": [
       "https://forms.gle/PfH2HPqpMXFHx3K9A"
     ],
-    "contact": null,
+    "contact": "AI융합대학 교학팀 컴퓨터공학부 031-8041-0510 / 솔데스크 대외사업부 02-6901-7036, 대외 취업담당 02-6901-7077",
     "missing_info": [
-      "AI 정리 전이라 포스터·첨부 내용은 아직 반영되지 않음"
+      "신청 마감일이 공지와 포스터에 없음",
+      "훈련수당이 본문은 '최대 100만원', 포스터는 '매월 40~100만원'으로 표현이 달라 원문 확인 필요",
+      "솔데스크 담당자가 본문(용관순 부장)과 포스터(박완배 팀장)에 다르게 적혀 있음"
     ],
-    "ai_done": false,
-    "extracted_by": "규칙 기반(AI 정리 대기)",
-    "processed_at": "2026-12-16T02:27:41",
+    "ai_done": true,
+    "extracted_by": "Claude Code 정기 세션",
+    "processed_at": "2026-12-16T02:29:00",
     "status": "확인필요",
     "pdf_pages": []
   },
