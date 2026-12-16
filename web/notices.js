@@ -1,6 +1,43 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-14T12:41";
+window.NOTICES_UPDATED = "2026-12-16T02:27";
 window.NOTICES = [
+  {
+    "id": "155571",
+    "source": "컴퓨터공학부 학부공지",
+    "url": "https://ce.tukorea.ac.kr/bbs/ce/201/155571/artclView.do",
+    "title": "남들 다 하는 뻔한 스펙 말고, 기업이 바로 뽑는 「고용노동부 AI캠퍼스」 실무 프로젝트",
+    "posted": "2026-12-15",
+    "attachments": [],
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000360/20261111184816904_50EVCDP8.png",
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000367/[솔데스크]AI캠퍼스_홍보포스터.jpg"
+    ],
+    "attachment_links": [],
+    "short_title": "남들 다 하는 뻔한 스펙 말고, 기업이 바로 뽑는 「고용노동부 AI캠퍼스",
+    "category": "할인·자격증",
+    "summary": "고용노동부 X [SOLDESK;] 지금 배우는 AI, 미래를 바꾸는 기술.",
+    "benefits": [],
+    "eligibility": null,
+    "apply_start": null,
+    "apply_end": null,
+    "event_dates": null,
+    "event_end": null,
+    "always_open": false,
+    "info_only": false,
+    "how_to_apply": null,
+    "apply_links": [
+      "https://forms.gle/PfH2HPqpMXFHx3K9A"
+    ],
+    "contact": null,
+    "missing_info": [
+      "AI 정리 전이라 포스터·첨부 내용은 아직 반영되지 않음"
+    ],
+    "ai_done": false,
+    "extracted_by": "규칙 기반(AI 정리 대기)",
+    "processed_at": "2026-12-16T02:27:41",
+    "status": "확인필요",
+    "pdf_pages": []
+  },
   {
     "id": "155305",
     "source": "컴퓨터공학부 학부공지",
