@@ -1,5 +1,5 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-16T07:26";
+window.NOTICES_UPDATED = "2026-12-17T00:03";
 window.NOTICES = [
   {
     "id": "155597",
@@ -13,31 +13,36 @@ window.NOTICES = [
       "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000367/[창업교육센터]2026_실리콘밸리_테커(Techeer)_동계_소프트웨어_부트캠프.png"
     ],
     "attachment_links": [],
-    "short_title": "2026 실리콘밸리 테커(Techeer) 동계 소프트웨어 부트캠프",
-    "category": "창업",
-    "summary": "AI시대에 경쟁력있는 개발자로 성장하기 위한 실전형 집중 프로그램을 운영하오니 많은 관심 및 신청 해주시기 바랍니다. · 프로그램명: 2026 실리콘밸리 테커(Techeer) 동계 소프트웨어 부트캠프",
-    "benefits": [],
-    "eligibility": null,
+    "short_title": "실리콘밸리 테커 동계 SW 부트캠프 13기",
+    "category": "교육·특강",
+    "summary": "4주 동안 실시간 온라인으로 기획부터 배포까지 직접 만드는 프로젝트형 SW 부트캠프입니다. 참가비 없이 수료증을 받고, 우수자는 장학금과 현장실습·인턴십 연계 기회가 있습니다.",
+    "benefits": [
+      "참가비 무료 (학교 지원 교육)",
+      "공식 수료증 발급",
+      "우수팀·개인 MVP 장학금 총 200만원",
+      "우수 수료자 현장실습·인턴십 연계",
+      "수료 후 선발 시 테커 멤버 활동, 동문 네트워크"
+    ],
+    "eligibility": "본교 학부 재학생 누구나 (전공·비전공 무관)",
     "apply_start": null,
     "apply_end": "2026-12-29",
-    "event_dates": null,
-    "event_end": null,
+    "event_dates": "2027-01-04(월) ~ 2027-01-30(토), 4주, 실시간 Zoom 온라인",
+    "event_end": "2027-01-30",
     "always_open": false,
     "info_only": false,
-    "how_to_apply": null,
+    "how_to_apply": "본문의 구글 신청서 링크로 신청 (포스터 QR 코드로도 신청)",
     "apply_links": [
       "https://docs.google.com/forms/d/e/1FAIpQLSdJsusy3Zb__Vl17CXzqTnyhwrLsaYe49XAtG2GVjxFPB8aSA/viewform",
-      "https://app.notion.com/native/p/techeer-school/2026-SW-12-1cd91a12609f80f9bfd4c5a900742ab5?deepLinkOpenNewTab=true",
       "https://www.techeer.net/"
     ],
-    "contact": null,
+    "contact": "AI융합대학 교학팀 컴퓨터공학부 031-8041-0510",
     "missing_info": [
-      "AI 정리 전이라 포스터·첨부 내용은 아직 반영되지 않음",
-      "신청 기간은 글에서 자동으로 찾은 값이라 확인 필요"
+      "신청서 링크 제목이 '2026 하계 … 13기'로 적혀 있어 동계 과정과 표기가 다름. 확인 필요",
+      "장학금: 본문은 '총 200만원 상당', 포스터는 '우수팀 & 개인 MVP 200만원'으로 적혀 있어 지급 기준은 확인 필요"
     ],
-    "ai_done": false,
-    "extracted_by": "규칙 기반(AI 정리 대기)",
-    "processed_at": "2026-12-16T07:26:33",
+    "ai_done": true,
+    "extracted_by": "Claude Code 정기 세션",
+    "processed_at": "2026-12-17T00:03:06",
     "status": "신청가능",
     "pdf_pages": []
   },
@@ -168,7 +173,7 @@ window.NOTICES = [
     ],
     "extracted_by": "Claude Code 세션 수동 추출(API 키 설정 전)",
     "processed_at": "2026-12-14T11:53:47",
-    "status": "마감임박",
+    "status": "마감",
     "ai_done": true,
     "images": [
       "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000364/KakaoTalk_20261203_160826293.png",
