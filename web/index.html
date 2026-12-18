@@ -152,6 +152,8 @@ main{padding:28px 0 40px}
 .empty .btn{margin-top:12px}
 details{margin-top:32px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px 20px}
 summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:center}
+.keepnote{display:none;margin-left:8px;font-weight:400;font-size:13px;color:var(--mfg)}
+details[open] .keepnote{display:inline}
 .closed{list-style:none;margin:0 0 12px;padding:0}
 .closed li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--border);font-size:15px}
 .closed a{color:var(--fg);text-decoration:none}.closed a:hover{text-decoration:underline}
@@ -223,7 +225,7 @@ footer{border-top:1px solid var(--border);padding:24px 0 40px;font-size:14px;col
     <p class="count" id="count" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
     <details>
-      <summary id="closedSum">마감된 공지</summary>
+      <summary><span id="closedSum">마감된 공지</span><small class="keepnote">(마감이 50일 이상 지난 공지는 삭제됨)</small></summary>
       <ul class="closed" id="closed"></ul>
     </details>
   </div>
@@ -283,7 +285,9 @@ for (const n of N) {
 }
 const rank = {soon:0,open:1,always:2,check:3,info:4};
 const live = N.filter(n => n.st !== "closed").sort((a,b) => rank[a.st]-rank[b.st] || (a.dd ?? 999)-(b.dd ?? 999));
-const closed = N.filter(n => n.st === "closed").sort((a,b) => (b.closeDate || "").localeCompare(a.closeDate || ""));
+// 마감(종료)된 지 50일이 넘은 공지는 목록에서 뺀다(사용자 결정, 2026-12-18).
+const KEEP_CLOSED_DAYS = 50;
+const closed = N.filter(n => n.st === "closed" && !(n.closeDate && days(n.closeDate) < -KEEP_CLOSED_DAYS)).sort((a,b) => (b.closeDate || "").localeCompare(a.closeDate || ""));
 
 const upd0 = window.NOTICES_UPDATED;
 document.getElementById("asof").textContent = upd0
