@@ -1,5 +1,5 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-17T00:03";
+window.NOTICES_UPDATED = "2026-12-22T19:53";
 window.NOTICES = [
   {
     "id": "155597",
@@ -43,7 +43,7 @@ window.NOTICES = [
     "ai_done": true,
     "extracted_by": "Claude Code 정기 세션",
     "processed_at": "2026-12-17T00:03:06",
-    "status": "신청가능",
+    "status": "마감임박",
     "pdf_pages": []
   },
   {
