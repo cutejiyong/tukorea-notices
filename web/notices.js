@@ -1,5 +1,5 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-31T20:29";
+window.NOTICES_UPDATED = "2026-12-31T23:25";
 window.NOTICES = [
   {
     "id": "155892",
@@ -12,27 +12,35 @@ window.NOTICES = [
       "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000369/2027학년도_1학기_AI학업장려_학자금대출_신청_안내.jpg"
     ],
     "attachment_links": [],
-    "short_title": "2027학년도 1학기 AI학업장려 학자금대출 신청 안내(27.1.5~5.",
+    "short_title": "2027-1학기 AI학업장려 학자금대출 (연 1.7%)",
     "category": "기타",
-    "summary": "본문이 포스터 이미지라 내용을 아직 정리하지 못했어요. 공지 원문을 확인하세요.",
-    "benefits": [],
-    "eligibility": null,
-    "apply_start": null,
+    "summary": "AI·SW 분야 수강료, 도서·교재비 등을 연 1.7% 금리로 빌려 주고 취업 후 갚는 학자금대출입니다. 소득·신용 조건이 없고, 등록금·생활비 대출과 별도 한도로 쓸 수 있습니다.",
+    "benefits": [
+      "AI학업장려비 대출 연간 200만원 이내 (개인 총 한도 1,000만원)",
+      "대출금리 연 1.7% (변동금리)",
+      "취업 후 상환 방식",
+      "등록금·생활비 대출과 별도 한도",
+      "소득·신용 요건 없음, 주말·공휴일에도 신청 가능"
+    ],
+    "eligibility": "AI거점대학 및 AI·SW중심대학 소속 학부생, 만 35세 이하, 직전학기 이수학점 12학점 이상(장애인·신입생군·졸업학년은 학점 기준 제외)",
+    "apply_start": "2027-01-05",
     "apply_end": "2027-05-19",
-    "event_dates": null,
-    "event_end": null,
+    "event_dates": "대출 실행 2027-01-05 ~ 2027-05-20 17시",
+    "event_end": "2027-05-20",
     "always_open": false,
     "info_only": false,
-    "how_to_apply": null,
-    "apply_links": [],
-    "contact": null,
-    "missing_info": [
-      "AI 정리 전이라 포스터·첨부 내용은 아직 반영되지 않음",
-      "신청 기간은 글에서 자동으로 찾은 값이라 확인 필요"
+    "how_to_apply": "한국장학재단 누리집(www.kosaf.go.kr) 또는 모바일 앱에서 학생 본인이 직접 신청 (09~24시, 마감일은 18시까지). 성실사용 계획서와 결과보고서 제출 필수",
+    "apply_links": [
+      "https://www.kosaf.go.kr"
     ],
-    "ai_done": false,
-    "extracted_by": "규칙 기반(AI 정리 대기)",
-    "processed_at": "2026-12-31T20:29:42",
+    "contact": "한국장학재단 상담센터 1599-2000",
+    "missing_info": [
+      "한국공학대학교가 지원 대상 대학(AI거점대학·AI·SW중심대학)인지는 공지에 없음. 한국장학재단 누리집에서 지원대상 조회 필요",
+      "본문 글이 없고 포스터 그림만 있어 학교 담당 부서 문의처는 확인 필요"
+    ],
+    "ai_done": true,
+    "extracted_by": "Claude Code 정기 세션",
+    "processed_at": "2026-12-31T23:25:38",
     "status": "신청가능",
     "pdf_pages": []
   },
