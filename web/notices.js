@@ -1,6 +1,41 @@
 // notice_crawler.py가 만든 파일입니다. 직접 고치지 마세요.
-window.NOTICES_UPDATED = "2026-12-30T20:11";
+window.NOTICES_UPDATED = "2026-12-31T20:29";
 window.NOTICES = [
+  {
+    "id": "155892",
+    "source": "컴퓨터공학부 학부공지",
+    "url": "https://ce.tukorea.ac.kr/bbs/ce/201/155892/artclView.do",
+    "title": "2027학년도 1학기 AI학업장려 학자금대출 신청 안내(27.1.5~5.19)",
+    "posted": "2026-12-31",
+    "attachments": [],
+    "images": [
+      "https://ce.tukorea.ac.kr/CrossEditor/binary/images/000369/2027학년도_1학기_AI학업장려_학자금대출_신청_안내.jpg"
+    ],
+    "attachment_links": [],
+    "short_title": "2027학년도 1학기 AI학업장려 학자금대출 신청 안내(27.1.5~5.",
+    "category": "기타",
+    "summary": "본문이 포스터 이미지라 내용을 아직 정리하지 못했어요. 공지 원문을 확인하세요.",
+    "benefits": [],
+    "eligibility": null,
+    "apply_start": null,
+    "apply_end": "2027-05-19",
+    "event_dates": null,
+    "event_end": null,
+    "always_open": false,
+    "info_only": false,
+    "how_to_apply": null,
+    "apply_links": [],
+    "contact": null,
+    "missing_info": [
+      "AI 정리 전이라 포스터·첨부 내용은 아직 반영되지 않음",
+      "신청 기간은 글에서 자동으로 찾은 값이라 확인 필요"
+    ],
+    "ai_done": false,
+    "extracted_by": "규칙 기반(AI 정리 대기)",
+    "processed_at": "2026-12-31T20:29:42",
+    "status": "신청가능",
+    "pdf_pages": []
+  },
   {
     "id": "155597",
     "source": "컴퓨터공학부 학부공지",
